@@ -1,8 +1,7 @@
 <div align="center">
 
-<img src="assets/readme/hero.svg" width="100%" alt="ARACHNOID, dungeon crawler 3D robot laba-laba">
-<a href="https://games.rakzvolt.my.id"><img src="assets/readme/play.svg" width="62%" alt="Mainkan ARACHNOID"></a>
 <img src="assets/img/thumbnail.png" width="100%" alt="Cuplikan permainan ARACHNOID">
+<a href="https://arachnoid.rakzvolt.my.id"><img src="assets/readme/play.svg" width="62%" alt="Mainkan ARACHNOID"></a>
 <img src="assets/readme/info.svg" width="100%" alt="three.js r128, HP landscape, Multiplayer MQTT, Satu file HTML, Tanpa bundler, 100 lantai">
 
 <a href="#fitur"><img src="assets/readme/nav-fitur.svg" width="32%" alt="Fitur"></a>
