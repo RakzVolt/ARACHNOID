@@ -174,24 +174,6 @@
 
 <img src="assets/readme/catatan-54.svg" width="100%" alt="Perhatian: secara bawaan multiplayer memakai broker MQTT publik (EMQX dan HiveMQ). Nama ruang bukan kata sandi, jadi jangan kirim data pribadi lewat obrolan.">
 
-<img src="assets/readme/kartu-55.svg" width="100%" alt="Menjalankan sendiri">
-
-<img src="assets/readme/kode-56.svg" width="100%" alt="python3 -m http.server 8080">
-
-<img src="assets/readme/kartu-57.svg" width="100%" alt="Buka http://localhost:8080. Koneksi internet tetap diperlukan untuk memuat three.js r128 dari cdnjs dan untuk multiplayer.">
-
-<img src="assets/readme/kartu-58.svg" width="100%" alt="Struktur proyek">
-
-<img src="assets/readme/kode-59.svg" width="100%" alt="index.html
-assets/
-  fonts/     Bungee dan Chakra Petch
-  icons/     favicon dan ikon aplikasi
-  img/       thumbnail
-  readme/    grafis README
-  manifest.webmanifest">
-
-<img src="assets/readme/kartu-60.svg" width="100%" alt="Penyimpanan">
-
 <img src="assets/readme/kartu-61.svg" width="100%" alt="Tanya jawab">
 
 <details>

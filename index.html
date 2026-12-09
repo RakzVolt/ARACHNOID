@@ -15,23 +15,23 @@
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="ARACHNOID" />
-    <meta property="og:title" content="ARACHNOID — Game Robot Laba-laba 3D" />
+    <meta property="og:title" content="ARACHNOID" />
     <meta property="og:description" content="Jelajahi dungeon dan dunia terbuka sebagai robot laba-laba. Buka skin &amp; skill, main bareng teman." />
-    <meta property="og:image" content="assets/img/thumbnail.png" />
+    <meta property="og:image" content="https://arachnoid.rakzvolt.my.id/assets/img/thumbnail.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="ARACHNOID — robot laba-laba ungu di depan jaring cahaya" />
     <meta property="og:locale" content="id_ID" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="ARACHNOID — Game Robot Laba-laba 3D" />
+    <meta name="twitter:title" content="ARACHNOID" />
     <meta name="twitter:description" content="Jelajahi dungeon dan dunia terbuka sebagai robot laba-laba." />
-    <meta name="twitter:image" content="assets/img/thumbnail.png" />
+    <meta name="twitter:image" content="https://arachnoid.rakzvolt.my.id/assets/img/thumbnail.png" />
 
     <!-- Ikon -->
-    <link rel="icon" href="assets/icons/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/icon-32.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
+    <link rel="icon" href="https://arachnoid.rakzvolt.my.id/assets/icons/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="https://arachnoid.rakzvolt.my.id/assets/icons/icon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="https://arachnoid.rakzvolt.my.id/assets/icons/apple-touch-icon.png" />
     <link rel="manifest" href="assets/manifest.webmanifest" />
 
     <style>
@@ -1321,7 +1321,7 @@
         right: calc((var(--big) - var(--ts)) / 2);
       }
       .sk.rdy {
-        animation: rdy 1.5s ease-in-out infinite;
+        filter: brightness(1.12);
       }
       #b3.rdy {
         animation-duration: 0.9s;
@@ -1340,8 +1340,8 @@
         font-weight: 700;
       }
       #hud .chip {
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
       }
       .view h1 {
         background: linear-gradient(90deg, var(--primary), var(--tert));
@@ -1350,7 +1350,7 @@
         color: transparent;
       }
       .panel {
-        backdrop-filter: blur(14px);
+        backdrop-filter: none;
       }
       .card,
       .vc {
@@ -2852,9 +2852,10 @@
       #hub .vc.on .tile.pv, #hub .card.on .tile.pv { border-color: var(--primary); }
       #hub .card.lk .tile.pv img { filter: saturate(0.85) brightness(1.1); }
       .sk > i.pv { position: absolute; inset: 9%; border-radius: 50%; overflow: hidden; }
-      #hub .tile.pv, .sk > i.pv { animation: pvfloat 3.2s ease-in-out infinite; }
+      #hub .tile.pv { animation: pvfloat 3.2s ease-in-out infinite; }
       #hub .tile.pv::after, .sk > i.pv::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.22) 50%, transparent 62%); transform: translateX(-120%); animation: pvshine 4.5s ease-in-out infinite; pointer-events: none; }
       #hub .tile.pv, .sk > i.pv { position: relative; }
+      .sk > i.pv, .sk > i.pv::after { animation: none !important; }
       @keyframes pvfloat { 50% { transform: translateY(-2px) scale(1.03); } }
       @keyframes pvshine { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
       @media (prefers-reduced-motion: reduce) { #hub .tile.pv, .sk > i.pv, #hub .tile.pv::after, .sk > i.pv::after { animation: none; } }
@@ -4294,12 +4295,26 @@ const $ = (q) => document.querySelector(q),
       };
 
       /* ---------- scene ---------- */
-      const R = new T.WebGLRenderer({ antialias: true });
-      const PRS = [Math.min(devicePixelRatio, 1.75), Math.min(devicePixelRatio, 1.75), 1.4, 1.1],
-        QT = { l: 0, n: 0, s: 0, up: 0 };
-      R.setPixelRatio(PRS[0]);
+      /* ---------- grafis: batas FPS & anggaran piksel supaya HP tidak panas ---------- */
+      const GMODES = [
+        { n: "Mulus 60+", base: 60, mp: 0.75, shadow: 3 },
+        { n: "Adem 30", base: 30, mp: 0.85, shadow: 2 },
+        { n: "Super Hemat", base: 30, mp: 0.5, shadow: 0 },
+      ];
+      const GFX = { i: 0, last: 0, f: 0, touch: performance.now(), sh: 0, hz: 60, prev: 0, d: [], half: 0, slow: 0 };
+      try {
+        GFX.i = Math.min(2, Math.max(0, +localStorage.getItem("arachnoid-gfx2") || 0));
+      } catch (e) {}
+      const gm = () => GMODES[GFX.i];
+      const R = new T.WebGLRenderer({ antialias: devicePixelRatio < 2.5 && GFX.i != 2 });
+      const PSC = [1, 0.88, 0.77, 0.67],
+        QT = { l: 0, n: 0, s: 0, up: 0, wait: 0 };
+      const pxRatio = () => Math.min(devicePixelRatio || 1, 1.5, Math.sqrt((gm().mp * 1e6) / Math.max(1, innerWidth * innerHeight))) * PSC[QT.l];
+      R.setPixelRatio(pxRatio());
       R.shadowMap.enabled = true;
-      R.shadowMap.type = T.PCFSoftShadowMap;
+      R.shadowMap.type = T.PCFShadowMap;
+      R.shadowMap.autoUpdate = false;
+      R.shadowMap.needsUpdate = true;
       document.body.prepend(R.domElement);
       const sc = new T.Scene();
       sc.background = new T.Color(0x0a0f1e);
@@ -4311,7 +4326,7 @@ const $ = (q) => document.querySelector(q),
       dl.position.set(8, 20, 6);
       sc.add(dl);
       sc.add(dl.target);
-      dl.castShadow = true;
+      dl.castShadow = gm().shadow > 0;
       dl.shadow.mapSize.set(1024, 1024);
       const shc = dl.shadow.camera;
       shc.left = shc.bottom = -40;
@@ -4335,8 +4350,9 @@ const $ = (q) => document.querySelector(q),
         const w = innerWidth,
           h = innerHeight;
         if (!w || !h) return;
-        R.setPixelRatio(PRS[QT.l]);
+        R.setPixelRatio(pxRatio());
         R.setSize(w, h);
+        R.shadowMap.needsUpdate = true;
         cam.aspect = w / h;
         applyView();
       };
@@ -4355,16 +4371,87 @@ const $ = (q) => document.querySelector(q),
       {
         let lw = innerWidth,
           lh = innerHeight;
-        const chk = () => {
-          requestAnimationFrame(chk);
-          if (innerWidth != lw || innerHeight != lh) {
+        setInterval(() => {
+          if (document.hidden) return;
+          if (innerWidth != lw || innerHeight != lh || R.domElement.clientWidth != innerWidth || R.domElement.clientHeight != innerHeight) {
             lw = innerWidth;
             lh = innerHeight;
             rsLater();
-          } else if (R.domElement.clientWidth != innerWidth || R.domElement.clientHeight != innerHeight) rsLater();
-        };
-        requestAnimationFrame(chk);
+          }
+        }, 700);
       }
+      ["pointerdown", "pointermove", "keydown"].forEach((n) => addEventListener(n, () => (GFX.touch = performance.now()), { passive: true, capture: true }));
+      /* target FPS saat ini: lebih rendah ketika dijeda, menu terbuka, atau pemain diam lama */
+      /* frame digambar tiap N kali refresh layar supaya jaraknya rata (tidak patah-patah):
+         layar 60 Hz = 60, 90 Hz = 90, 120 Hz = 60, 144 Hz = 72 */
+      const gameFps = () => {
+        const base = gm().base,
+          step = Math.max(1, base >= 60 ? Math.floor(GFX.hz / base + 0.1) : Math.round(GFX.hz / base));
+        return GFX.hz / (step * (GFX.half && base >= 60 ? 2 : 1));
+      };
+      const fpsNow = () => {
+        if (PAUSE) return 5;
+        const h = document.getElementById("hub");
+        if (h && !h.classList.contains("hide")) return 20;
+        if (performance.now() - GFX.touch > 40000) return 20;
+        return gameFps();
+      };
+      /* kenali refresh layar dari jarak antar-panggilan */
+      const hzTick = (ts) => {
+        const d = ts - GFX.prev;
+        GFX.prev = ts;
+        if (d < 4 || d > 40) return;
+        GFX.d.push(d);
+        if (GFX.d.length < 90) return;
+        GFX.d.sort((a, b) => a - b);
+        const raw = 1000 / GFX.d[22];
+        GFX.d.length = 0;
+        const hz = [60, 90, 120, 144].reduce((a, b) => (Math.abs(b - raw) < Math.abs(a - raw) ? b : a));
+        if (hz > GFX.hz) GFX.hz = hz;
+      };
+      /* bayangan hanya dari bagian yang cukup besar: puluhan baut dan lampu kecil tidak terlihat bayangannya */
+      const sv3 = { v: null };
+      setInterval(() => {
+        if (document.hidden || PAUSE) return;
+        const v = sv3.v || (sv3.v = new T.Vector3());
+        sc.traverse((m) => {
+          if (!m.isMesh || m.isInstancedMesh || !m.castShadow || m.userData.sr) return;
+          const g = m.geometry;
+          if (!g.boundingSphere) g.computeBoundingSphere();
+          m.getWorldScale(v);
+          const r = g.boundingSphere.radius * Math.max(Math.abs(v.x), Math.abs(v.y), Math.abs(v.z));
+          if (r < 0.02) return; /* masih mengecil karena animasi muncul: periksa lagi nanti */
+          m.userData.sr = 1;
+          if (r < 0.28) m.castShadow = false;
+        });
+      }, 1500);
+      /* konteks grafis hilang (HP kehabisan memori/terlalu panas): pulihkan, jangan layar hitam */
+      let lostN = 0;
+      R.domElement.addEventListener("webglcontextlost", (e) => {
+        e.preventDefault();
+        if (++lostN > 1 && GFX.i != 2) {
+          try {
+            localStorage.setItem("arachnoid-gfx2", 2);
+          } catch (e2) {}
+          location.reload();
+        }
+      });
+      R.domElement.addEventListener("webglcontextrestored", () => rsLater());
+      function setGfx(i) {
+        GFX.i = i % GMODES.length;
+        try {
+          localStorage.setItem("arachnoid-gfx2", GFX.i);
+        } catch (e) {}
+        QT.l = QT.n = QT.s = QT.up = 0;
+        GFX.half = GFX.slow = 0;
+        dl.castShadow = gm().shadow > 0;
+        rs();
+        document.querySelectorAll("[data-gfx]").forEach((b) => (b.textContent = "Grafis: " + gm().n));
+      }
+      addEventListener("click", (e) => {
+        const b = e.target.closest && e.target.closest("[data-gfx]");
+        if (b) setGfx(GFX.i + 1);
+      });
       const RM = matchMedia("(prefers-reduced-motion:reduce)").matches;
       const GEO = {
         s: new T.SphereGeometry(1, 16, 12),
@@ -4916,26 +5003,41 @@ const $ = (q) => document.querySelector(q),
         dl.target.position.set(P.x, 0, P.z);
         dl.target.updateMatrixWorld();
         MP.position.set(P.x, 0, P.z);
-        QT.n++;
-        QT.s += dt;
-        if (QT.n >= 45) {
-          const av = QT.s / QT.n;
+        if (fpsNow() == gameFps()) {
+          QT.n++;
+          QT.s += Math.min(dt, 0.05);
+        }
+        if (QT.n >= 90) {
+          const av = QT.s / QT.n,
+            want = 1 / gameFps(),
+            now = performance.now();
           QT.n = 0;
           QT.s = 0;
           let ch = 0;
-          if (av > 0.034 && QT.l < 3) {
-            QT.l++;
-            ch = 1;
-          } else if (av < 0.017 && QT.l > 0 && ++QT.up > 3) {
-            QT.l--;
+          if (av > want * 1.22) {
             QT.up = 0;
-            ch = 1;
+            if (QT.l < 3) {
+              QT.l++;
+              ch = 1;
+            } else if (gm().base >= 60 && ++GFX.slow > 1) {
+              GFX.half = 1;
+              GFX.slow = 0;
+            }
+            QT.wait = now + 40000;
+          } else if (av < want * 1.08 && now > QT.wait) {
+            GFX.slow = 0;
+            if (++QT.up > 4) {
+              QT.up = 0;
+              if (GFX.half) {
+                GFX.half = 0;
+                QT.wait = now + 60000;
+              } else if (QT.l > 0) {
+                QT.l--;
+                ch = 1;
+              }
+            }
           }
-          if (ch) {
-            R.setPixelRatio(PRS[QT.l]);
-            rs();
-            dl.castShadow = QT.l < 1;
-          }
+          if (ch) rs();
         }
         {
           const gt = gY2(P.x, P.z),
@@ -9157,7 +9259,7 @@ const $ = (q) => document.querySelector(q),
         /* orang pertama: mata di kepala robot, arah pandang = CY (kiri-kanan) + VP (naik-turun bebas) */
         FPE.set(P.x - Math.sin(CY) * 0.6 * sk, 2.3 * sk + GY, P.z - Math.cos(CY) * 0.6 * sk);
         V.lerp(FPE, FPW);
-        cam.position.lerp(V, 0.18 + 0.8 * FPW);
+        cam.position.lerp(V, 1 - Math.pow(0.82 - 0.8 * FPW, dt * 60));
         FOVT = 50 + 24 * FPW;
         const hide = FPW > 0.85;
         if (hide !== FPH) {
@@ -9178,10 +9280,12 @@ const $ = (q) => document.querySelector(q),
         );
         cam.lookAt(CFL.lerp(FPD, FPW));
         $("#hpf").style.transform = "scaleX(" + P.hp / P.mhp + ")";
-        $("#hpt").textContent = Math.ceil(P.hp) + " / " + P.mhp;
-        $("#co").textContent = S.coins;
-        $("#fl").textContent = "Lantai " + F + "/100";
-        $("#en").textContent = en.length ? en.length + " musuh" : "Masuk portal";
+        setTx("#hpt", Math.ceil(P.hp) + " / " + P.mhp);
+        setTx("#co", S.coins);
+        if (!LOBBY) {
+          setTx("#fl", "Lantai " + F + "/100");
+          setTx("#en", en.length ? en.length + " musuh" : "Masuk portal");
+        }
         for (let i = 0; i < 3; i++) {
           const b = SB[i],
             m = cdOf(i);
@@ -9225,8 +9329,19 @@ const $ = (q) => document.querySelector(q),
         cam.position.lerp(V, 0.08);
         cam.lookAt(0, ls ? 0.8 : -1.4, 0);
       }
-      function loop() {
+      function setTx(q, v) {
+        const e = $(q);
+        v = String(v);
+        if (e.textContent !== v) e.textContent = v;
+      }
+      function loop(ts) {
         requestAnimationFrame(loop);
+        if (ts !== undefined) {
+          hzTick(ts);
+          /* lewati frame berlebih; toleransi setengah refresh agar tidak meleset satu frame */
+          if (ts - GFX.last < 1000 / fpsNow() - 500 / GFX.hz) return;
+          GFX.last = ts;
+        }
         const dt = Math.min(clock.getDelta(), 0.05);
         if (PAUSE) {
           if (!window.PVON) R.render(sc, cam);
@@ -9239,7 +9354,11 @@ const $ = (q) => document.querySelector(q),
           : st == "enter" || st == "exit" || st == "portal"
             ? trans(dt)
             : upd(dt);
-        if (!window.PVON) R.render(sc, cam);
+        const cv = document.getElementById("cine");
+        if (window.PVON || (cv && !cv.classList.contains("hide") && !cv.classList.contains("fade"))) return;
+        const every = gm().shadow;
+        if (every && ++GFX.sh % every == 0) R.shadowMap.needsUpdate = true;
+        R.render(sc, cam);
       }
 
       /* ---------- menu ---------- */
@@ -17484,7 +17603,7 @@ const $ = (q) => document.querySelector(q),
             }
           });
         /* taman bawah laut: karang, rumput laut, batu di dasar air */
-        for (let k = 0; k < 190; k++) {
+        for (let k = 0; k < 100; k++) {
           const x = cx + (h2(ci, cj, 9000 + k) - 0.5) * (CH - 1),
             z = cz + (h2(ci, cj, 9300 + k) - 0.5) * (CH - 1);
           if (waterAt(x, z) < 3) continue;
@@ -17808,7 +17927,7 @@ const $ = (q) => document.querySelector(q),
         }
       }
       function lobbyTick(dt) {
-        lobbyStream(2);
+        lobbyStream(++GFX.f % 5 ? 0 : 1);
         sitesTick();
         vistaTick(dt);
         locatorTick();
@@ -18335,30 +18454,28 @@ const $ = (q) => document.querySelector(q),
           float flow(vec2 q,float s){float a=fract(uT*.22),b=fract(uT*.22+.5);
             float x=n((q-f*a*9.)*s),y=n((q-f*b*9.)*s+7.3);return mix(x,y,abs(a*2.-1.));}
           void main(){if(vD<0.)discard;
-            float e=.35;float h0=flow(p,.55)+flow(p+3.1,1.3)*.5;
-            vec3 N=normalize(vec3(h0-(flow(p+vec2(e,0),.55)+flow(p+vec2(e,0)+3.1,1.3)*.5),.5,h0-(flow(p+vec2(0,e),.55)+flow(p+vec2(0,e)+3.1,1.3)*.5)));
+            float n1=flow(p,.6),n2=flow(p+3.1,1.5);
+            vec3 N=normalize(vec3((n1-.5)*.9,1.,(n2-.5)*.9));
             vec3 V=normalize(cameraPosition-vW);
             float deep=smoothstep(0.,11.,vD);
             vec3 c;float al;
             if(gl_FrontFacing){
               float fr=pow(1.-max(dot(N,V),0.),3.);
-              c=mix(vec3(.22,.78,.80),vec3(.02,.22,.46),deep);
-              c=mix(c,vec3(.72,.89,1.),clamp(fr,0.,.75));
-              c+=pow(max(dot(reflect(-normalize(vec3(.4,.8,.3)),N),V),0.),60.)*.9;
-              float streak=smoothstep(.72,.86,flow(vec2(dot(p,f)*.25,dot(p,vec2(-f.y,f.x))),1.1));
-              c=mix(c,vec3(.8,.95,1.),streak*.35);
-              float foam=smoothstep(1.5,0.,vD+(flow(p,1.7)-.5)*1.4);
+              c=mix(vec3(.18,.80,.80),vec3(.02,.22,.50),deep);
+              c=mix(c,vec3(.70,.89,1.),clamp(fr,0.,.75));
+              c+=pow(max(dot(reflect(-normalize(vec3(.4,.8,.3)),N),V),0.),50.)*.9;
+              c=mix(c,vec3(.8,.95,1.),smoothstep(.68,.84,n2)*.35);
+              float foam=smoothstep(1.5,0.,vD+(n2-.5)*1.4);
               c=mix(c,vec3(.95,.99,1.),foam);
               al=clamp(mix(.38,.82,deep)+fr*.3+foam,0.,.95);
             }else{
-              float k=abs(sin(flow(p,.5)*9.+uT))*abs(sin(flow(p+4.,.7)*8.-uT));
-              c=vec3(.12,.55,.72)+vec3(.55,.8,.85)*pow(1.-k,5.)*.7;al=.55;
+              c=vec3(.10,.55,.74)+vec3(.5,.8,.85)*pow(1.-abs(n1-n2),8.)*.45;al=.55;
             }
             c=mix(c,uF,smoothstep(uN,uR,vF));gl_FragColor=vec4(c,al);}`,
       });
       function chunkWater(cx, cz) {
         let any = false;
-        const geo = new T.PlaneGeometry(CH, CH, 32, 32).rotateX(-Math.PI / 2),
+        const geo = new T.PlaneGeometry(CH, CH, 20, 20).rotateX(-Math.PI / 2),
           p = geo.attributes.position,
           d = new Float32Array(p.count);
         for (let i = 0; i < p.count; i++) {
@@ -19467,8 +19584,8 @@ const $ = (q) => document.querySelector(q),
         guestTick(dt);
         _upd(dt);
         if (LOBBY && st == "play") {
-          $("#fl").textContent = BIO[biomeAt(P.x, P.z)].n;
-          $("#en").textContent = MQ.up ? PEERS.size + 1 + " online" : "menyambung...";
+          setTx("#fl", BIO[biomeAt(P.x, P.z)].n);
+          setTx("#en", MQ.up ? PEERS.size + 1 + " online" : "menyambung...");
           portalCheck();
         } else if (!LOBBY && st == "play") {
           $("#fl").textContent = MODES[MD].n + " · Lantai " + F;
@@ -20600,7 +20717,10 @@ const $ = (q) => document.querySelector(q),
         lbDirty = 1;
       };
       nameRow.append(hubName);
-      setEl.append(nameRow, soundB, $("#pzA"), $("#pzD"), el("small", "", "Untuk ruang khusus teman, tambahkan ?room=namaruang di akhir alamat website."));
+      const gfxB = el("button", "", "Grafis: " + gm().n);
+      gfxB.type = "button";
+      gfxB.dataset.gfx = "1";
+      setEl.append(nameRow, soundB, gfxB, $("#pzA"), $("#pzD"), el("small", "", "Untuk ruang khusus teman, tambahkan ?room=namaruang di akhir alamat website."));
       hubBody.append(pcEl, lbEl, setEl, mapEl);
       hubBox.append(hubTabs, hubBody);
       hub.append(hubBox);
@@ -22564,7 +22684,7 @@ const $ = (q) => document.querySelector(q),
   }
   function pvLoop(now) {
     RAF = requestAnimationFrame(pvLoop);
-    if (!PVC || !PM) return;
+    if (!PVC || !PM || now - last < 29) return;
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     if (PVC.kind == "k") {
@@ -22620,33 +22740,6 @@ const $ = (q) => document.querySelector(q),
     <script>
 /* ===== v6: siluet tembus, portal berwarna & sinematik, emote bertab, ikon skill, laut ===== */
 (() => {
-  /* ---------- siluet robot saat tertutup objek (pengganti efek titik-titik) ---------- */
-  const XM = new T.MeshBasicMaterial({ color: 0x1d5f8a, blending: T.AdditiveBlending, depthWrite: false, depthFunc: T.GreaterDepth, fog: false });
-  const XL = [];
-  function xray() {
-    XL.length = 0;
-    if (!P.g) return;
-    const ms = [];
-    P.g.traverse((o) => {
-      if (o.isMesh && !o.isInstancedMesh && !o.userData.xr && o.material && !o.material.transparent && !o.children.some((c) => c.userData.xr)) ms.push(o);
-    });
-    ms.forEach((o) => {
-      o.renderOrder = 5;
-      const s = new T.Mesh(o.geometry, XM);
-      s.userData.xr = 1;
-      s.renderOrder = 4;
-      o.add(s);
-    });
-    P.g.traverse((o) => o.userData.xr && XL.push(o));
-  }
-  const _setSkin = setSkin;
-  setSkin = function (...a) {
-    const r = _setSkin(...a);
-    xray();
-    return r;
-  };
-  xray();
-
   /* ---------- warna portal mengikuti dimensi tujuan ---------- */
   const THEME = {};
   BIO.forEach((b) => (THEME[b.dof] = { n: b.n, c: b.c, c2: b.c2 }));
@@ -23215,7 +23308,6 @@ const $ = (q) => document.querySelector(q),
   const _arena = arenaUpd;
   arenaUpd = function (dt) {
     _arena(dt);
-    XL.forEach((m) => (m.visible = st == "play"));
     if (!LOBBY) {
       seaY = sub = 0;
       veil.style.opacity = 0;
