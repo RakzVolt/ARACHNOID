@@ -24575,5 +24575,120 @@ const $ = (q) => document.querySelector(q),
   }, 120);
 })();
     </script>
-  </body>
+  <style id="gm-var">
+/* ===== SETIAP KONTROL PUNYA BENTUK + MATERIAL SENDIRI ===== */
+/* tombol atas: emote = permata heksagon ungu */
+html body #em .ib{clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)!important;color:#fff!important;
+ background:radial-gradient(circle at 50% 28%,#e7b8ff,#a24dff 38%,#3d1478 100%) padding-box,linear-gradient(#f4dcff,#6b2bb8 55%,#240a4a) border-box!important;filter:drop-shadow(0 0 7px rgba(170,80,255,.75))}
+/* pause = oktagon baja merah */
+html body #bm{clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)!important;color:#fff!important;
+ background:linear-gradient(180deg,#ff8a7a,#d02a3a 45%,#6a0f1c) padding-box,linear-gradient(#ffd0c8,#7a1220) border-box!important;filter:drop-shadow(0 0 6px rgba(255,70,80,.6))}
+/* tim = perisai teal */
+html body .mp-soc{clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%)!important;padding-bottom:6px!important;color:#eafffb!important;
+ background:linear-gradient(180deg,#5cf4de,#15a79b 48%,#07454d) padding-box,linear-gradient(#c9fff6,#0b5a63) border-box!important;filter:drop-shadow(0 0 6px rgba(40,230,210,.6))}
+/* chat = balon bicara kuning */
+html body .mp-gc{clip-path:polygon(0 0,100% 0,100% 74%,64% 74%,38% 100%,38% 74%,0 74%)!important;padding-bottom:10px!important;color:#3a1c00!important;
+ background:linear-gradient(180deg,#ffe58a,#f2a91f 55%,#a85a07) padding-box,linear-gradient(#fff4c4,#8a4a05) border-box!important;filter:drop-shadow(0 0 6px rgba(255,190,50,.55))}
+/* tiga skill: cahaya berbeda per slot */
+html body #b1{filter:drop-shadow(0 0 7px #ff6a3a)}
+html body #b2{filter:drop-shadow(0 0 7px #35d4ff)}
+html body #b3{filter:drop-shadow(0 0 8px #c15cff)}
+html body #bA{filter:drop-shadow(0 0 9px rgba(80,170,255,.7))}
+/* petunjuk portal = panah runcing jingga */
+.mp-nav{clip-path:none!important;background:none!important;border:0!important;box-shadow:none!important}
+.mp-nav button{clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 100%,16px 50%)!important;border:0!important;border-radius:0!important;padding-left:38px!important;padding-right:40px!important;
+ background:linear-gradient(180deg,#ffb35c,#d9650f 50%,#6a2a05)!important;color:#fff!important;text-shadow:0 2px 0 #3a1500;box-shadow:none!important}
+.mp-nav button svg{color:#fff!important;fill:#fff}
+/* tab menu: bentuk dan warna beda tiap tab */
+.hub-tabs button{--ac:#3fd6ff;font-size:8px!important;letter-spacing:.02em!important;color:#e8f4ff!important;background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 38%,#0b1630),#0b1630 85%) padding-box,linear-gradient(var(--ac),#10203f) border-box!important}
+.hub-tabs button svg,.hub-tabs button .uic{color:var(--ac)}
+.hub-tabs button:nth-child(1){--ac:#3fd6ff;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}
+.hub-tabs button:nth-child(2){--ac:#ff62c8;clip-path:polygon(16px 0,100% 0,100% 100%,0 100%,0 16px)}
+.hub-tabs button:nth-child(3){--ac:#ffa13a;clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%)}
+.hub-tabs button:nth-child(4){--ac:#9cff5a;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%)}
+.hub-tabs button:nth-child(5){--ac:#5aa0ff;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+.hub-tabs button.x{--ac:#ff4d63;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%)}
+.hub-tabs button.on{background:var(--gb) padding-box,var(--gb) border-box!important;color:#2a1700!important}
+.hub-tabs button.on svg,.hub-tabs button.on .uic{color:#2a1700}
+/* kartu skin: warna sesuai skin, potongan berbeda */
+.hub-body .card{--rc:var(--c,#6aa8ff);
+ background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--rc) 45%,transparent),transparent 62%) padding-box,linear-gradient(170deg,color-mix(in srgb,var(--rc) 22%,#0e1a38),#070d1e 78%) padding-box,linear-gradient(var(--rc),#1a2340 70%) border-box!important}
+.hub-body .card:nth-child(3n+1){clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px)}
+.hub-body .card:nth-child(3n+2){clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px))}
+.hub-body .card:nth-child(3n){clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 22px),50% 100%,0 calc(100% - 22px),0 10px)}
+html body .hub-body .card .av{clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);border-radius:0!important;
+ background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--rc) 55%,#fff 0%),color-mix(in srgb,var(--rc) 18%,#050914) 62%)!important;box-shadow:none!important}
+.hub-body .card b{font-family:var(--gfd)!important;font-weight:400!important;letter-spacing:.03em;text-transform:uppercase;color:#fff;text-shadow:0 2px 0 #000}
+.hub-body .card.on{background:radial-gradient(ellipse at 50% 0,rgba(255,240,184,.5),transparent 62%) padding-box,linear-gradient(170deg,#7a5410,#2a1a04 80%) padding-box,var(--gb) border-box!important}
+/* tombol .btn: tiga karakter */
+.btn{clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%)!important}
+.btn+.btn{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%,14px 50%)!important;
+ background:linear-gradient(180deg,#8fd0ff,#2f7be0 50%,#123c88) padding-box,linear-gradient(#d9efff,#0d2a66) border-box!important;color:#fff!important;text-shadow:0 2px 0 #06204f!important}
+.btn.off{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)!important}
+.mp-ask .mp-q{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))!important}
+</style>
+<style id="gm-orig">
+/* ===== PANEL TIM: meja komando bersudut miring ===== */
+html body .soc-box{border:0!important;border-radius:0!important;max-width:780px;
+ clip-path:polygon(34px 0,100% 0,100% calc(100% - 34px),calc(100% - 34px) 100%,0 100%,0 34px);
+ background:repeating-linear-gradient(115deg,rgba(40,230,210,.05) 0 2px,transparent 2px 26px),linear-gradient(165deg,#0f2b44,#071225 55%,#04080f)!important;box-shadow:inset 0 0 0 2px #1fd8c4!important;position:relative}
+html body .soc-box::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 2px #1fd8c4,inset 0 0 40px rgba(31,216,196,.14);clip-path:inherit}
+html body .soc-head{border:0!important;padding:0 12px 0 0!important;background:linear-gradient(90deg,#10b9a8,#0a6f7a 55%,rgba(10,111,122,0) 55.2%);clip-path:polygon(0 0,100% 0,100% 100%,0 100%);min-height:54px;padding-left:44px!important}
+html body .soc-head .soc-title b{font:400 20px/1 var(--fd)!important;font-style:italic;text-transform:uppercase;color:#eafffb;text-shadow:0 3px 0 rgba(0,0,0,.55)}
+html body .soc-status{font-weight:700}
+html body .soc-nick{color:#9fe9df;font:400 11px/1 var(--fd);text-transform:uppercase}
+html body #mp input{border:0!important;border-radius:0!important;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);background:linear-gradient(180deg,#02060d,#0a1a2a)!important;box-shadow:inset 0 -2px 0 #1fd8c4;padding:0 16px!important}
+html body .soc-x{border-radius:0!important;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);background:linear-gradient(180deg,#ff8a7a,#c0243a 55%,#5e0b18)!important}
+html body .soc-col{padding:12px 16px!important}
+html body .soc-col.chat{border-left:0!important;background:linear-gradient(90deg,rgba(31,216,196,.1),transparent 30%);clip-path:polygon(26px 0,100% 0,100% 100%,0 100%)}
+html body .soc-tabs{gap:4px}
+html body .soc-tabs button{height:36px;border-radius:0!important;box-shadow:none!important;color:#cdeff0!important;font:400 11px/1 var(--fd);text-transform:uppercase;letter-spacing:.05em}
+html body .soc-tabs button:nth-child(1){clip-path:polygon(0 0,calc(100% - 14px) 0,100% 100%,0 100%);background:linear-gradient(180deg,#0e3a46,#08202b)!important}
+html body .soc-tabs button:nth-child(2){clip-path:polygon(14px 0,100% 0,100% 100%,0 100%);background:linear-gradient(180deg,#43300e,#241806)!important}
+html body .soc-tabs button:nth-child(1).on{background:linear-gradient(180deg,#5cf4de,#13a89b 55%,#07545a)!important;color:#02221f!important}
+html body .soc-tabs button:nth-child(2).on{background:linear-gradient(180deg,#ffe58a,#f2a91f 55%,#a85a07)!important;color:#3a1c00!important}
+html body .soc-card{border:0!important;border-radius:0!important;padding:8px 12px 8px 10px!important;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);background:linear-gradient(90deg,#123a52,#0a1c2c 70%)!important}
+html body .soc-card.mate{border:0!important;background:linear-gradient(90deg,#126b5c,#0a2c2c 70%)!important}
+html body .soc-card>i{border-radius:0!important;width:38px!important;height:38px!important;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);font-size:15px;color:#021018}
+html body .soc-card b{font-weight:800;letter-spacing:.02em}
+html body .soc-quick{gap:6px;flex-wrap:wrap}
+html body .soc-quick button{border:0!important;border-radius:0!important;height:30px;padding:0 14px!important;font-size:12px!important;flex:none;font-weight:800;color:#06141c!important;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%)}
+html body .soc-quick button:nth-child(4n+1){background:linear-gradient(180deg,#b9ff7a,#58a80f)!important}
+html body .soc-quick button:nth-child(4n+2){background:linear-gradient(180deg,#ffe58a,#e0950f)!important}
+html body .soc-quick button:nth-child(4n+3){background:linear-gradient(180deg,#8fe9ff,#1d93c9)!important}
+html body .soc-quick button:nth-child(4n){background:linear-gradient(180deg,#ffa2b4,#d02a55)!important}
+html body .soc-send button{border:0!important;border-radius:0!important;width:56px;background:linear-gradient(180deg,#b9ff7a,#58a80f)!important;color:#0a2300!important;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%,12px 50%)}
+/* ===== KARTU AJAKAN: tiket miring dengan potongan diagonal ===== */
+html body .mp-ask{border:0!important;width:min(340px,calc(100vw - 28px))!important;clip-path:polygon(30px 0,100% 0,calc(100% - 30px) 100%,0 100%)!important;
+ background:linear-gradient(120deg,#0b1d3e 0 62%,#13305e 62%)!important;box-shadow:none!important}
+html body .mp-ask.ask-go{background:linear-gradient(120deg,#2c1606 0 62%,#4a2608 62%)!important}
+html body .ask-hd{padding:9px 40px 9px 40px!important;clip-path:polygon(0 0,100% 0,calc(100% - 22px) 100%,0 100%);margin-right:46px;background:linear-gradient(90deg,#38e8cf,#0f8f94)!important;color:#02201f!important}
+html body .ask-go .ask-hd{background:linear-gradient(90deg,#ffd15c,#e8630c)!important;color:#2a1000!important}
+html body .ask-bd{padding:14px 40px 10px 44px!important}
+html body .ask-av{width:50px!important;height:50px!important;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)!important;background:linear-gradient(160deg,#fff,#38e8cf)!important;filter:drop-shadow(0 0 6px rgba(56,232,207,.8))}
+html body .ask-go .ask-av{background:linear-gradient(160deg,#fff,#ffb347)!important;filter:drop-shadow(0 0 6px rgba(255,160,60,.8))}
+html body .ask-time{height:6px!important;margin:0 44px!important;background:repeating-linear-gradient(115deg,rgba(255,255,255,.12) 0 6px,transparent 6px 9px)!important}
+html body .mp-ask .mp-acts{padding:12px 40px 18px 44px!important;align-items:center}
+html body .mp-ask .mp-b{flex:2!important;min-height:44px!important;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,0 100%,12px 50%)!important}
+html body .mp-ask .mp-q{flex:none!important;width:46px;min-height:44px!important;font-size:0!important;position:relative;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)!important;background:linear-gradient(180deg,#ff8a7a,#b8213a 55%,#5e0b18)!important}
+html body .mp-ask .mp-q::before{content:"✕";font-size:18px;color:#fff;text-shadow:0 2px 0 #000}
+/* ===== PILIHAN MODE PORTAL: tiga bentuk berbeda ===== */
+html body .mp-md{min-height:150px;padding:22px 12px 26px!important;border:0!important;transition:transform .2s cubic-bezier(.3,1.6,.5,1),filter .15s}
+html body .mp-md:nth-child(1){clip-path:polygon(0 0,100% 0,100% 82%,50% 100%,0 82%)!important;
+ background:radial-gradient(circle at 50% 30%,rgba(190,255,150,.45),transparent 60%),linear-gradient(180deg,#2c7a2a,#0c2a10)!important}
+html body .mp-md:nth-child(2){clip-path:polygon(50% 0,100% 12%,100% 88%,50% 100%,0 88%,0 12%)!important;margin-top:-8px;margin-bottom:-8px;min-height:166px;
+ background:radial-gradient(circle at 50% 30%,rgba(150,225,255,.5),transparent 60%),linear-gradient(180deg,#1c63b8,#08183a)!important}
+html body .mp-md:nth-child(3){clip-path:polygon(0 14%,14% 0,28% 14%,42% 0,58% 14%,72% 0,86% 14%,100% 0,100% 100%,0 100%)!important;padding-top:34px!important;
+ background:radial-gradient(circle at 50% 30%,rgba(255,170,120,.55),transparent 60%),linear-gradient(180deg,#a8192a,#2a0508)!important}
+html body .mp-md b{font:400 20px/1 var(--fd)!important;font-style:italic;letter-spacing:.04em}
+html body .mp-md i{font-size:15px;letter-spacing:5px;text-shadow:0 0 10px var(--mc)}
+@media (hover:hover){html body .mp-md:hover{transform:translateY(-6px) scale(1.04)}}
+html body .mp-ask .mp-q{color:transparent!important;font-size:0!important}
+html body .mp-ask .mp-q::before{content:"✕";position:absolute;inset:0;display:grid;place-items:center;font-size:18px;color:#fff;text-shadow:0 2px 0 #000}
+html body .soc-col.chat{padding-left:38px!important}
+html body .soc-list .mp-b,html body .soc-list .mp-q,html body .soc-acts button{border:0!important;border-radius:0!important;min-height:34px;padding:0 22px!important;font:400 11px/1 var(--fd)!important;text-transform:uppercase;letter-spacing:.05em;color:#06241f!important;
+ clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,10px 50%);background:linear-gradient(180deg,#5cf4de,#13a89b 55%,#07545a)!important}
+html body .soc-list .mp-q{background:linear-gradient(180deg,#ffd15c,#e8630c)!important;color:#2a1000!important}
+</style>
+</body>
 </html>
