@@ -1,0 +1,26 @@
+[package]
+name = "arachnoid-rust"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "arachnoid"
+path = "src/lib.rs"
+
+[dependencies]
+tokio = { version = "1", features = ["full"] }
+vercel_runtime = { version = "2" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+http-body-util = "0.1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+
+# Satu [[bin]] untuk tiap fungsi di api/
+[[bin]]
+name = "leaderboard"
+path = "api/leaderboard.rs"
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+opt-level = 3
