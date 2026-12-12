@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/img/thumbnail.png" width="100%" alt="Cuplikan permainan ARACHNOID">
+<img src="public/assets/img/thumbnail.png" width="100%" alt="Cuplikan permainan ARACHNOID">
 <a href="https://arachnoid.rakzvolt.my.id"><img src="assets/readme/play.svg" width="62%" alt="Mainkan ARACHNOID"></a>
 <img src="assets/readme/info.svg" width="100%" alt="three.js r128, HP landscape, Multiplayer MQTT, Satu file HTML, Tanpa bundler, 100 lantai">
 
