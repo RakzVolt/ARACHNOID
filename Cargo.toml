@@ -1,6 +1,6 @@
 [package]
 name = "arachnoid-rust"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 
 [lib]
@@ -14,11 +14,18 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 http-body-util = "0.1"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+argon2 = "0.5"
+getrandom = "0.2"
+sha2 = "0.10"
+hmac = "0.12"
+hex = "0.4"
+base64 = "0.22"
+subtle = "2"
 
-# Satu [[bin]] untuk tiap fungsi di api/
+# Satu fungsi Vercel menangani semua rute /api/* (lihat vercel.json)
 [[bin]]
-name = "leaderboard"
-path = "api/leaderboard.rs"
+name = "index"
+path = "api/index.rs"
 
 [profile.release]
 codegen-units = 1
