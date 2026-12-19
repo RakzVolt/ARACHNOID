@@ -1,4 +1,3 @@
-//! Leaderboard dan chat.
 #![allow(unused_imports, dead_code)]
 use crate::*;
 use crate::kit::*;
@@ -19,31 +18,61 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use subtle::ConstantTimeEq;
 use vercel_runtime::{Request, Response, ResponseBody};
 
-// ---------------------------------------------------------------- rute: peringkat dan chat
+pub async fn names(uids: &[String]) -> Result<HashMap<String, (String, Option<String>)>, Fail> {
+    let mut m = HashMap::new();
+    if uids.is_empty() {
+        return Ok(m);
+    }
+    let r = rdp(uids.iter().map(|u| json!(["HMGET", format!("u:{u}"), "nick", "photo"])).collect()).await?;
+    for (u, v) in uids.iter().zip(r) {
+        let a = v.as_array().cloned().unwrap_or_default();
+        m.insert(u.clone(), (a.first().and_then(vs).unwrap_or_else(|| "Robot".into()), a.get(1).and_then(vs)));
+    }
+    Ok(m)
+}
+
+pub async fn skins(uids: &[String]) -> Result<HashMap<String, i64>, Fail> {
+    let mut m = HashMap::new();
+    if uids.is_empty() {
+        return Ok(m);
+    }
+    let r = rdp(uids.iter().map(|u| json!(["HGET", format!("u:{u}"), "sk"])).collect()).await?;
+    for (u, v) in uids.iter().zip(r) {
+        m.insert(u.clone(), vs(&v).and_then(|s| s.parse::<i64>().ok()).unwrap_or(-1));
+    }
+    Ok(m)
+}
+
 pub async fn r_leaderboard(c: &Ctx) -> Result<Out, Fail> {
     if c.method == "POST" {
         let uid = auth(c).await?;
         hit(&format!("rl:lb:{uid}"), 20, 60).await?;
         let run: Run = serde_json::from_slice(&c.body).or_else(|_| fail(400, "Data tidak valid."))?;
         validate(&run).or_else(|e| fail(400, e))?;
-        rpc("ar_score_submit", json!({ "p_uid": &uid, "p_mode": run.mode, "p_floor": run.floor, "p_kills": run.kills })).await?;
+        rdp(vec![json!(["ZADD", format!("lb:{}", run.mode), "GT", run.floor, &uid]), json!(["ZADD", "lb:k", "GT", run.kills, &uid])]).await?;
         return ok(json!({ "ok": true }));
     }
     let cat = c.q.get("cat").and_then(|s| s.parse::<u8>().ok()).filter(|n| *n <= 3).unwrap_or(0);
-    let board = if cat == 3 { "k".to_string() } else { cat.to_string() };
-    let top = rpc("ar_lb_top", json!({ "p_board": &board, "p_n": 20 })).await?;
-    let rows: Vec<Value> = top
-        .as_array()
-        .cloned()
-        .unwrap_or_default()
-        .iter()
-        .map(|x| json!({ "uid": x["uid"], "nick": if x["nick"].is_null() { json!("Robot") } else { x["nick"].clone() }, "photo": x["photo"], "v": vi(&x["v"]) }))
+    let key = if cat == 3 { "lb:k".to_string() } else { format!("lb:{cat}") };
+    let top = rd(json!(["ZREVRANGE", &key, 0, 19, "WITHSCORES"])).await?;
+    let flat = top.as_array().cloned().unwrap_or_default();
+    let ids: Vec<String> = flat.chunks(2).filter_map(|x| vs(&x[0])).collect();
+    let nm = names(&ids).await?;
+    let sk = skins(&ids).await?;
+    let rows: Vec<Value> = flat
+        .chunks(2)
+        .filter_map(|x| {
+            let u = vs(&x[0])?;
+            let (n, p) = nm.get(&u).cloned().unwrap_or(("Robot".into(), None));
+            let skv = sk.get(&u).copied().unwrap_or(-1);
+            Some(json!({ "uid": u, "nick": n, "photo": p, "sk": skv, "v": x.get(1).map(vi).unwrap_or(0) }))
+        })
         .collect();
     let mut me = Value::Null;
     if let Ok(uid) = auth(c).await {
-        let r = rpc("ar_lb_me", json!({ "p_board": &board, "p_uid": &uid })).await?;
-        if r.is_object() {
-            me = json!({ "uid": uid, "rank": vi(&r["rank"]), "v": vi(&r["v"]) });
+        let r = rdp(vec![json!(["ZREVRANK", &key, &uid]), json!(["ZSCORE", &key, &uid])]).await?;
+        if !r[0].is_null() {
+            me = json!({ "uid": uid, "rank": vi(&r[0]) + 1, "v": vi(&r[1]) });
         }
     }
     ok(json!({ "ok": true, "rows": rows, "me": me }))
@@ -51,6 +80,7 @@ pub async fn r_leaderboard(c: &Ctx) -> Result<Out, Fail> {
 
 pub async fn r_chat(c: &Ctx) -> Result<Out, Fail> {
     let room = clean_room(c.q.get("room").map(|s| s.as_str()).unwrap_or(""));
+    let key = format!("chat:{room}");
     if c.method == "POST" {
         let uid = auth(c).await?;
         let b = c.json()?;
@@ -60,38 +90,46 @@ pub async fn r_chat(c: &Ctx) -> Result<Out, Fail> {
         }
         hit(&format!("rl:ch:{uid}"), 25, 60).await?;
         cooldown(&format!("cd:ch:{uid}"), 1).await?;
-        rpc("ar_chat_post", json!({ "p_room": &room, "p_uid": &uid, "p_m": m, "p_t": now_ms() })).await?;
+        let e = json!({ "u": uid, "m": m, "t": now_ms() }).to_string();
+        rdp(vec![json!(["LPUSH", &key, e]), json!(["LTRIM", &key, 0, 99]), json!(["EXPIRE", &key, 7 * 86400])]).await?;
         return ok(json!({ "ok": true }));
     }
     let after = c.q.get("after").and_then(|s| s.parse::<i64>().ok()).unwrap_or(0);
-    let list = rpc("ar_chat_list", json!({ "p_room": &room, "p_after": after })).await?;
-    let rows: Vec<Value> = list
-        .as_array()
-        .cloned()
-        .unwrap_or_default()
+    let list = rd(json!(["LRANGE", &key, 0, 49])).await?;
+    let mut ev: Vec<Value> = list.as_array().cloned().unwrap_or_default().iter().filter_map(|x| x.as_str().and_then(|s| serde_json::from_str::<Value>(s).ok())).filter(|e| e.get("t").map(vi).unwrap_or(0) > after).collect();
+    ev.reverse();
+    let mut ids: Vec<String> = ev.iter().filter_map(|e| vs(&e["u"])).collect();
+    ids.sort();
+    ids.dedup();
+    let nm = names(&ids).await?;
+    let sk = skins(&ids).await?;
+    let rows: Vec<Value> = ev
         .iter()
-        .map(|e| json!({ "uid": e["uid"], "nick": if e["nick"].is_null() { json!("Robot") } else { e["nick"].clone() }, "photo": e["photo"], "m": e["m"], "t": vi(&e["t"]) }))
+        .map(|e| {
+            let u = s_of(e, "u").to_string();
+            let (n, p) = nm.get(&u).cloned().unwrap_or(("Robot".into(), None));
+            let skv = sk.get(&u).copied().unwrap_or(-1);
+            json!({ "uid": u, "nick": n, "photo": p, "sk": skv, "m": e["m"], "t": e["t"] })
+        })
         .collect();
     ok(json!({ "ok": true, "rows": rows }))
 }
 
-// ---------------------------------------------------------------- Roda Keberuntungan
-/// GET: status hari ini. POST: putar (gratis, 1x per hari WIB). Hadiah dipilih server.
 pub async fn r_wheel(c: &Ctx) -> Result<Out, Fail> {
     let uid = auth(c).await?;
     let t = now_ms();
     let day = wib_day(t);
+    let key = format!("wh:{uid}:{day}");
     if c.method == "GET" {
-        let v = rpc("ar_wheel_get", json!({ "p_uid": &uid, "p_day": day })).await?;
-        let got = v.as_i64().map(|i| i as usize).filter(|i| *i < WHEEL.len());
+        let v = rd(json!(["GET", &key])).await?;
+        let got = vs(&v).and_then(|s| s.parse::<usize>().ok()).filter(|i| *i < WHEEL.len());
         return ok(json!({ "ok": true, "can": got.is_none(), "idx": got, "prize": got.map(|i| WHEEL[i].0), "next": wib_next_ms(t) }));
     }
     hit(&format!("rl:wh:{uid}"), 10, 60).await?;
     let r: [u8; 4] = rand_bytes();
     let idx = wheel_pick(u32::from_le_bytes(r));
-    // satu putaran per hari: kunci utama (uid, hari) menolak putaran kedua, aman terhadap permintaan bersamaan
-    let won = rpc("ar_wheel_claim", json!({ "p_uid": &uid, "p_day": day, "p_idx": idx })).await?;
-    if won.as_bool() != Some(true) {
+    let set = rd(json!(["SET", &key, idx.to_string(), "NX", "EX", 172800])).await?;
+    if set.is_null() {
         return fail(409, "Roda hari ini sudah diputar. Kembali lagi pukul 00:00 WIB.");
     }
     ok(json!({ "ok": true, "idx": idx, "prize": WHEEL[idx].0, "next": wib_next_ms(t) }))
