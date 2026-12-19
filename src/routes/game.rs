@@ -18,29 +18,36 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use subtle::ConstantTimeEq;
 use vercel_runtime::{Request, Response, ResponseBody};
 
-fn ferr(m: &str) -> Fail {
-    fail::<()>(502, m).err().unwrap()
+fn upstash() -> Option<(String, String)> {
+    let u = std::env::var("UPSTASH_REDIS_REST_URL").ok().filter(|s| !s.trim().is_empty())?;
+    let t = std::env::var("UPSTASH_REDIS_REST_TOKEN").ok().filter(|s| !s.trim().is_empty())?;
+    Some((u.trim().trim_end_matches('/').to_string(), t.trim().to_string()))
 }
 
 async fn up(path: &str, body: Value) -> Result<Value, Fail> {
-    let url = std::env::var("UPSTASH_REDIS_REST_URL").map_err(|_| ferr("Penyimpanan belum dikonfigurasi."))?;
-    let tok = std::env::var("UPSTASH_REDIS_REST_TOKEN").map_err(|_| ferr("Penyimpanan belum dikonfigurasi."))?;
-    let res = reqwest::Client::new()
-        .post(format!("{}{}", url.trim_end_matches('/'), path))
+    let (url, tok) = upstash().ok_or_else(|| srv("Upstash belum diatur"))?;
+    let res = http()
+        .post(format!("{url}{path}"))
         .bearer_auth(tok)
         .json(&body)
         .send()
         .await
-        .map_err(|_| ferr("Penyimpanan tidak dapat dihubungi."))?;
-    res.json::<Value>().await.map_err(|_| ferr("Respons penyimpanan tidak valid."))
+        .map_err(|e| srv(format!("upstash tidak terjangkau: {e}")))?;
+    res.json::<Value>().await.map_err(|e| srv(format!("balasan upstash tidak valid: {e}")))
 }
 
-pub async fn rd(cmd: Value) -> Result<Value, Fail> {
+pub async fn gd(cmd: Value) -> Result<Value, Fail> {
+    if upstash().is_none() {
+        return rd(cmd).await;
+    }
     let v = up("", cmd).await?;
     Ok(v.get("result").cloned().unwrap_or(Value::Null))
 }
 
-pub async fn rdp(cmds: Vec<Value>) -> Result<Vec<Value>, Fail> {
+pub async fn gdp(cmds: Vec<Value>) -> Result<Vec<Value>, Fail> {
+    if upstash().is_none() {
+        return rdp(cmds).await;
+    }
     let v = up("/pipeline", Value::Array(cmds)).await?;
     Ok(v.as_array().cloned().unwrap_or_default().into_iter().map(|x| x.get("result").cloned().unwrap_or(Value::Null)).collect())
 }
@@ -76,12 +83,12 @@ pub async fn r_leaderboard(c: &Ctx) -> Result<Out, Fail> {
         hit(&format!("rl:lb:{uid}"), 20, 60).await?;
         let run: Run = serde_json::from_slice(&c.body).or_else(|_| fail(400, "Data tidak valid."))?;
         validate(&run).or_else(|e| fail(400, e))?;
-        rdp(vec![json!(["ZADD", format!("lb:{}", run.mode), "GT", run.floor, &uid]), json!(["ZADD", "lb:k", "GT", run.kills, &uid])]).await?;
+        gdp(vec![json!(["ZADD", format!("lb:{}", run.mode), "GT", run.floor, &uid]), json!(["ZADD", "lb:k", "GT", run.kills, &uid])]).await?;
         return ok(json!({ "ok": true }));
     }
     let cat = c.q.get("cat").and_then(|s| s.parse::<u8>().ok()).filter(|n| *n <= 3).unwrap_or(0);
     let key = if cat == 3 { "lb:k".to_string() } else { format!("lb:{cat}") };
-    let top = rd(json!(["ZREVRANGE", &key, 0, 19, "WITHSCORES"])).await?;
+    let top = gd(json!(["ZREVRANGE", &key, 0, 19, "WITHSCORES"])).await?;
     let flat = top.as_array().cloned().unwrap_or_default();
     let ids: Vec<String> = flat.chunks(2).filter_map(|x| vs(&x[0])).collect();
     let nm = names(&ids).await?;
@@ -97,7 +104,7 @@ pub async fn r_leaderboard(c: &Ctx) -> Result<Out, Fail> {
         .collect();
     let mut me = Value::Null;
     if let Ok(uid) = auth(c).await {
-        let r = rdp(vec![json!(["ZREVRANK", &key, &uid]), json!(["ZSCORE", &key, &uid])]).await?;
+        let r = gdp(vec![json!(["ZREVRANK", &key, &uid]), json!(["ZSCORE", &key, &uid])]).await?;
         if !r[0].is_null() {
             me = json!({ "uid": uid, "rank": vi(&r[0]) + 1, "v": vi(&r[1]) });
         }
@@ -118,11 +125,11 @@ pub async fn r_chat(c: &Ctx) -> Result<Out, Fail> {
         hit(&format!("rl:ch:{uid}"), 25, 60).await?;
         cooldown(&format!("cd:ch:{uid}"), 1).await?;
         let e = json!({ "u": uid, "m": m, "t": now_ms() }).to_string();
-        rdp(vec![json!(["LPUSH", &key, e]), json!(["LTRIM", &key, 0, 99]), json!(["EXPIRE", &key, 7 * 86400])]).await?;
+        gdp(vec![json!(["LPUSH", &key, e]), json!(["LTRIM", &key, 0, 99]), json!(["EXPIRE", &key, 7 * 86400])]).await?;
         return ok(json!({ "ok": true }));
     }
     let after = c.q.get("after").and_then(|s| s.parse::<i64>().ok()).unwrap_or(0);
-    let list = rd(json!(["LRANGE", &key, 0, 49])).await?;
+    let list = gd(json!(["LRANGE", &key, 0, 49])).await?;
     let mut ev: Vec<Value> = list.as_array().cloned().unwrap_or_default().iter().filter_map(|x| x.as_str().and_then(|s| serde_json::from_str::<Value>(s).ok())).filter(|e| e.get("t").map(vi).unwrap_or(0) > after).collect();
     ev.reverse();
     let mut ids: Vec<String> = ev.iter().filter_map(|e| vs(&e["u"])).collect();
@@ -148,14 +155,14 @@ pub async fn r_wheel(c: &Ctx) -> Result<Out, Fail> {
     let day = wib_day(t);
     let key = format!("wh:{uid}:{day}");
     if c.method == "GET" {
-        let v = rd(json!(["GET", &key])).await?;
+        let v = gd(json!(["GET", &key])).await?;
         let got = vs(&v).and_then(|s| s.parse::<usize>().ok()).filter(|i| *i < WHEEL.len());
         return ok(json!({ "ok": true, "can": got.is_none(), "idx": got, "prize": got.map(|i| WHEEL[i].0), "next": wib_next_ms(t) }));
     }
     hit(&format!("rl:wh:{uid}"), 10, 60).await?;
     let r: [u8; 4] = rand_bytes();
     let idx = wheel_pick(u32::from_le_bytes(r));
-    let set = rd(json!(["SET", &key, idx.to_string(), "NX", "EX", 172800])).await?;
+    let set = gd(json!(["SET", &key, idx.to_string(), "NX", "EX", 172800])).await?;
     if set.is_null() {
         return fail(409, "Roda hari ini sudah diputar. Kembali lagi pukul 00:00 WIB.");
     }
