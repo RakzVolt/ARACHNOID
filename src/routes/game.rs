@@ -18,6 +18,33 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use subtle::ConstantTimeEq;
 use vercel_runtime::{Request, Response, ResponseBody};
 
+fn ferr(m: &str) -> Fail {
+    fail::<()>(502, m).err().unwrap()
+}
+
+async fn up(path: &str, body: Value) -> Result<Value, Fail> {
+    let url = std::env::var("UPSTASH_REDIS_REST_URL").map_err(|_| ferr("Penyimpanan belum dikonfigurasi."))?;
+    let tok = std::env::var("UPSTASH_REDIS_REST_TOKEN").map_err(|_| ferr("Penyimpanan belum dikonfigurasi."))?;
+    let res = reqwest::Client::new()
+        .post(format!("{}{}", url.trim_end_matches('/'), path))
+        .bearer_auth(tok)
+        .json(&body)
+        .send()
+        .await
+        .map_err(|_| ferr("Penyimpanan tidak dapat dihubungi."))?;
+    res.json::<Value>().await.map_err(|_| ferr("Respons penyimpanan tidak valid."))
+}
+
+pub async fn rd(cmd: Value) -> Result<Value, Fail> {
+    let v = up("", cmd).await?;
+    Ok(v.get("result").cloned().unwrap_or(Value::Null))
+}
+
+pub async fn rdp(cmds: Vec<Value>) -> Result<Vec<Value>, Fail> {
+    let v = up("/pipeline", Value::Array(cmds)).await?;
+    Ok(v.as_array().cloned().unwrap_or_default().into_iter().map(|x| x.get("result").cloned().unwrap_or(Value::Null)).collect())
+}
+
 pub async fn names(uids: &[String]) -> Result<HashMap<String, (String, Option<String>)>, Fail> {
     let mut m = HashMap::new();
     if uids.is_empty() {
