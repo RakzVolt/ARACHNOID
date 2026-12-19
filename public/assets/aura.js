@@ -1,10 +1,3 @@
-/* =====================================================================
-   ARACHNOID - paket aura & model (60 skin)
-   Pustaka VFX bergaya "aura Roblox": cincin tanah berukir, halo, sayap bulu,
-   matahari hitam, teratai, rantai, jam, halaman, kartu, balon, dst.
-   Semua tekstur digambar lewat canvas, semua gerak berbasis waktu absolut
-   (tanpa state) sehingga aman dirender di banyak scene (game, preview, thumbnail).
-   ===================================================================== */
 (function () {
   "use strict";
   if (typeof THREE === "undefined" || typeof SK === "undefined" || typeof mk !== "function") return;
@@ -18,7 +11,6 @@
   const lerpC = (a, b, k) => C3(a).lerp(C3(b), k);
   const AR = (window.ARA = window.ARA || {});
 
-  /* ---------- tekstur canvas ---------- */
   const TX = {};
   function tex(key, w, h, draw) {
     if (TX[key]) return TX[key];
@@ -38,7 +30,7 @@
   function star(x, n, step, r, rot, w) { x.lineWidth = w; x.beginPath(); for (let i = 0; i <= n; i++) { const a = rot + ((i * step) / n) * TAU; x[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); x.stroke(); }
   function dots(x, n, r, sz, rot) { for (let i = 0; i < n; i++) { const a = (rot || 0) + (i / n) * TAU; x.beginPath(); x.arc(Math.cos(a) * r, Math.sin(a) * r, sz, 0, TAU); x.fill(); } }
   function diamond(x, cx, cy, w, h) { x.beginPath(); x.moveTo(cx, cy - h); x.lineTo(cx + w, cy); x.lineTo(cx, cy + h); x.lineTo(cx - w, cy); x.closePath(); }
-  function suit(x, k, s) { /* 0 sekop 1 hati 2 wajik 3 keriting, tergambar di (0,0) ukuran s */
+  function suit(x, k, s) {
     x.beginPath();
     if (k == 1) { x.moveTo(0, s * 0.9); x.bezierCurveTo(-s * 1.5, -s * 0.1, -s * 0.7, -s * 1.1, 0, -s * 0.45); x.bezierCurveTo(s * 0.7, -s * 1.1, s * 1.5, -s * 0.1, 0, s * 0.9); }
     else if (k == 0) { x.moveTo(0, -s * 0.95); x.bezierCurveTo(s * 1.5, s * 0.1, s * 0.8, s * 1.0, 0, s * 0.35); x.bezierCurveTo(-s * 0.8, s * 1.0, -s * 1.5, s * 0.1, 0, -s * 0.95); x.moveTo(-s * 0.1, s * 0.3); x.lineTo(-s * 0.35, s * 1.05); x.lineTo(s * 0.35, s * 1.05); x.lineTo(s * 0.1, s * 0.3); }
@@ -47,7 +39,6 @@
     x.fill();
   }
 
-  /* titik lembut, kilau bintang 4 sudut, sinar matahari, kolom cahaya, dll */
   AR.tDot = () => tex("dot", 64, 64, (x) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.25, "rgba(255,255,255,.85)"); g.addColorStop(0.6, "rgba(255,255,255,.2)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
   AR.tStar = () => tex("star", 128, 128, (x) => {
     x.translate(64, 64);
@@ -63,7 +54,6 @@
     x.translate(256, 256);
     for (let i = 0; i < n; i++) { x.save(); x.rotate((i / n) * TAU); const L = i % 2 ? 190 : 250, g = x.createLinearGradient(0, 0, L, 0); g.addColorStop(0, "rgba(255,255,255,.9)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.beginPath(); x.moveTo(30, -(i % 2 ? 4 : 7)); x.lineTo(L, 0); x.lineTo(30, i % 2 ? 4 : 7); x.fill(); x.restore(); }
   });
-  /* halo: cincin tipis + berkas sinar (sunburst) */
   AR.tHalo = () => tex("halo", 512, 512, (x) => {
     x.translate(256, 256); x.strokeStyle = W; x.fillStyle = W; glow(x, 14, "#fff");
     circ(x, 120, 9); circ(x, 138, 2.5); circ(x, 104, 2);
@@ -71,7 +61,6 @@
     for (let i = 0; i < 12; i++) { x.save(); x.rotate((i / 12) * TAU); x.beginPath(); x.moveTo(0, -226); x.lineTo(-7, -244); x.lineTo(7, -244); x.closePath(); x.fill(); x.restore(); }
     dots(x, 24, 128, 3.2);
   });
-  /* korona matahari gerhana: cincin tepi terang, jingga ke merah memudar ke luar */
   AR.tCorona = () => tex("corona", 512, 512, (x) => {
     const g = x.createRadialGradient(256, 256, 100, 256, 256, 256);
     g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.1, "rgba(255,255,255,.95)"); g.addColorStop(0.2, "rgba(255,255,255,.5)"); g.addColorStop(0.45, "rgba(255,255,255,.18)"); g.addColorStop(1, "rgba(255,255,255,0)");
@@ -89,7 +78,6 @@
   });
   AR.tShard = () => tex("shard", 64, 128, (x) => { const g = x.createLinearGradient(0, 0, 64, 0); g.addColorStop(0, "rgba(255,255,255,.55)"); g.addColorStop(0.5, "rgba(255,255,255,1)"); g.addColorStop(1, "rgba(255,255,255,.35)"); x.fillStyle = g; x.beginPath(); x.moveTo(32, 0); x.lineTo(62, 100); x.lineTo(32, 128); x.lineTo(2, 100); x.closePath(); x.fill(); });
 
-  /* ----- cincin tanah berukir: 'kind' menentukan ukiran ----- */
   const RING = {};
   function ringTex(kind) {
     return tex("ring_" + kind, 512, 512, (x) => {
@@ -128,7 +116,6 @@
   RING.crystal = (x) => { circ(x, 244, 4); for (let i = 0; i < 12; i++) { x.save(); x.rotate((i / 12) * TAU); x.lineWidth = 3; x.beginPath(); x.moveTo(0, -176); x.lineTo(14, -208); x.lineTo(0, -246); x.lineTo(-14, -208); x.closePath(); x.stroke(); x.beginPath(); x.moveTo(0, -176); x.lineTo(0, -246); x.stroke(); x.restore(); } circ(x, 170, 3); star(x, 6, 2, 140, 0, 3); circ(x, 70, 5); };
   RING.skull = (x) => { circ(x, 244, 5); circ(x, 226, 2, [4, 9]); for (let i = 0; i < 8; i++) { x.save(); x.rotate((i / 8) * TAU); x.translate(0, -190); x.beginPath(); x.arc(0, 0, 22, 0, TAU); x.fill(); x.fillStyle = "#000"; x.globalCompositeOperation = "destination-out"; x.beginPath(); x.arc(-8, -2, 5, 0, TAU); x.arc(8, -2, 5, 0, TAU); x.fill(); x.globalCompositeOperation = "source-over"; x.fillStyle = W; x.restore(); } circ(x, 150, 3); star(x, 5, 2, 120, -PI / 2, 3); };
 
-  /* ----- tekstur sayap: putih/abu-abu agar bisa diwarnai material ----- */
   function featherPath(x, len, wd) { x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(len * 0.25, -wd * 1.1, len * 0.8, -wd * 0.85, len, 0); x.bezierCurveTo(len * 0.8, wd * 0.55, len * 0.25, wd * 0.7, 0, 0); x.closePath(); }
   const WING = {};
   AR.wingTex = (kind) => tex("wing_" + kind, 512, 384, (x, w, h) => {
@@ -179,14 +166,13 @@
       x.strokeStyle = "rgba(255,255,255,1)"; x.lineWidth = 2; x.stroke(); x.restore();
     }
   };
-  WING.feather2 = (x) => { /* sayap kurus panjang ala valkyrie */
+  WING.feather2 = (x) => {
     const ox = 14, oy = 330; for (let t = 0; t < 2; t++) for (let i = 0; i < 12; i++) {
       const u = i / 11, a = mix(-1.35, 0.0, u), ln = (t ? 240 : 330) + Math.sin(u * PI) * (t ? 130 : 160);
       x.save(); x.translate(ox, oy); x.rotate(a); const g = x.createLinearGradient(0, 0, ln, 0); g.addColorStop(0, "rgba(220,220,220,.9)"); g.addColorStop(1, "rgba(255,255,255,1)"); x.fillStyle = g; featherPath(x, ln, 27); x.fill(); x.strokeStyle = "rgba(90,90,90,.9)"; x.lineWidth = 1.6; x.stroke(); x.restore();
     }
   };
 
-  /* ----- kartu remi, halaman, gambar lain ----- */
   AR.tCard = (k) => tex("card" + k, 128, 192, (x) => {
     x.fillStyle = "#f7f4ea"; x.beginPath(); x.roundRect ? x.roundRect(4, 4, 120, 184, 12) : x.rect(4, 4, 120, 184); x.fill(); x.strokeStyle = "#222"; x.lineWidth = 3; x.stroke();
     const red = k == 1 || k == 2; x.fillStyle = red ? "#d01030" : "#101018"; x.save(); x.translate(64, 96); suit(x, k, 30); x.restore();
@@ -208,7 +194,6 @@
   AR.tGrin = () => tex("grin", 256, 128, (x) => { x.fillStyle = W; x.beginPath(); x.moveTo(8, 20); x.quadraticCurveTo(128, 150, 248, 20); x.quadraticCurveTo(128, 70, 8, 20); x.fill(); x.globalCompositeOperation = "destination-out"; for (let i = 0; i < 9; i++) { const u = (i + 0.5) / 9, px = mix(26, 230, u), py = 22 + Math.sin(u * PI) * 50; x.fillRect(px - 1.2, py - 10, 2.4, 40); } });
   AR.tHash = () => tex("hash", 8, 8, (x) => { x.fillStyle = W; x.fillRect(0, 0, 8, 8); });
 
-  /* ---------- mesin partikel: sistem Points dengan ukuran/alpha per-titik ---------- */
   const PTV = `attribute float aS; attribute vec4 aC; varying vec4 vC; uniform float uK;
 void main(){ vC=aC; vec4 mv=modelViewMatrix*vec4(position,1.0); gl_PointSize=min(aS*uK/max(0.1,-mv.z),160.0); gl_Position=projectionMatrix*mv; }`;
   const PTF = `uniform sampler2D map; varying vec4 vC;
@@ -236,7 +221,6 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     return p;
   }
 
-  /* ---------- pita (ribbon): untuk tentakel, petir, jejak, rantai, pita badut ---------- */
   function mkRibbon(nSeg, mat, ro) {
     const nv = (nSeg + 1) * 2, geo = new T.BufferGeometry(), pos = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), idx = [];
     for (let i = 0; i <= nSeg; i++) { uv[i * 4] = 0; uv[i * 4 + 1] = i / nSeg; uv[i * 4 + 2] = 1; uv[i * 4 + 3] = i / nSeg; }
@@ -245,7 +229,6 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     geo.boundingBox = new T.Box3(); geo.boundingSphere = new T.Sphere(new T.Vector3(), 1e5);
     const m = new T.Mesh(geo, mat); m.frustumCulled = false; m.renderOrder = ro || 5;
     const cam = new T.Vector3(), q = new T.Vector3(), tg = new T.Vector3(), sd = new T.Vector3();
-    /* pts: array titik [x,y,z]*nSeg+1; lebar w(i) -> fungsi; kamera lokal di camLocal */
     m.userData.setPath = (pts, wf, camLocal) => {
       for (let i = 0; i <= nSeg; i++) {
         const a = pts[Math.max(0, i - 1)], b = pts[Math.min(nSeg, i + 1)], p = pts[i];
@@ -263,7 +246,6 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
   AR.T = T; AR.PI = PI; AR.TAU = TAU; AR.clamp = clamp; AR.sst = sst; AR.mix = mix; AR.hsh = hsh; AR.nowS = nowS; AR.C3 = C3; AR.lerpC = lerpC;
   AR.tex = tex; AR.ringTex = ringTex; AR.mkPts = mkPts; AR.mkRibbon = mkRibbon; AR.suit = suit; AR.RING = RING; AR.WING = WING;
 })();
-/* ---------- bagian 2: kerangka rig + pustaka motif ---------- */
 (function () {
   "use strict";
   const AR = window.ARA;
@@ -272,7 +254,6 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
   const MOTIF = (AR.MOTIF = {});
   const EMPTY = () => new T.Box3();
 
-  /* geometri bersama (boundingBox kosong supaya tidak ikut membingkai thumbnail) */
   const shareG = (g) => { g.boundingBox = EMPTY(); g.boundingSphere = new T.Sphere(new T.Vector3(), 1e5); return g; };
   const PLN = shareG(new T.PlaneGeometry(1, 1));
   const CIR = shareG(new T.CircleGeometry(1, 48));
@@ -285,8 +266,8 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
   const CYL = shareG(new T.CylinderGeometry(1, 1, 1, 12));
   const CYLO = shareG(new T.CylinderGeometry(1, 1, 1, 24, 1, true));
   const TOR = shareG(new T.TorusGeometry(1, 0.06, 8, 48));
-  const PLN_UP = shareG(new T.PlaneGeometry(1, 1).translate(0, 0.5, 0)); /* pivot di dasar */
-  const PLN_R = shareG(new T.PlaneGeometry(1, 1).translate(0.5, 0, 0)); /* pivot di kiri */
+  const PLN_UP = shareG(new T.PlaneGeometry(1, 1).translate(0, 0.5, 0));
+  const PLN_R = shareG(new T.PlaneGeometry(1, 1).translate(0.5, 0, 0));
   AR.G = { PLN, CIR, SPH, OCT, ICO, BOX, CONE, CONE4, CYL, CYLO, TOR, PLN_UP, PLN_R };
 
   const mAdd = (map, col, op) => new T.MeshBasicMaterial({ map, color: col, transparent: true, opacity: op == null ? 1 : op, blending: T.AdditiveBlending, depthWrite: false, side: 2, fog: false });
@@ -294,7 +275,6 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
   const mSol = (col, em, ei, met, rou) => new T.MeshStandardMaterial({ color: col, emissive: em == null ? 0 : em, emissiveIntensity: ei == null ? 0.6 : ei, metalness: met == null ? 0.35 : met, roughness: rou == null ? 0.35 : rou, side: 2 });
   AR.mAdd = mAdd; AR.mNrm = mNrm; AR.mSol = mSol;
 
-  /* ---------- rig ---------- */
   const _cam = new T.Vector3(), _t = new T.Vector3();
   AR.mkRig = function (s, o, i, rec) {
     const root = new T.Group();
@@ -326,7 +306,6 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     return X;
   };
 
-  /* ===== motif: cincin tanah berukir bertumpuk + denyut ===== */
   MOTIF.ground = function (X, p) {
     const r = X.cl(p.r, 3.7) * X.u, ca = X.cl(p.col, X.c.a), cb = X.cl(p.col2, 0xffffff), g = new T.Group();
     g.position.y = 0.07; X.add(g);
@@ -344,7 +323,6 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     });
   };
 
-  /* ===== motif: sayap (bulu, kelelawar, kristal, api, mesin) ===== */
   const WGEO = new T.PlaneGeometry(1, 0.75, 10, 6).translate(0.4727, 0.2695, 0);
   {
     const pa = WGEO.attributes.position;
@@ -368,7 +346,6 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     X.on((t) => { for (const [piv, sd] of ws) { const f = Math.sin(t * 1.6 * flap + 0.5) * 0.12 * flap; piv.rotation.z = sd * (X.cl(p.lift, -0.05) + f); piv.rotation.y = sd * (X.cl(p.sweep, -0.3) + Math.sin(t * 1.6 * flap) * 0.08 * flap); } });
   };
 
-  /* ===== motif: halo + sinar (sunburst) menghadap kamera ===== */
   MOTIF.halo = function (X, p) {
     const g = new T.Group(), r = X.cl(p.r, 1.5) * X.u, col = X.cl(p.col, X.c.a);
     g.position.set(0, X.cl(p.y, X.yT + 1.5 * X.u), X.cl(p.z, 0.6 * X.u)); X.add(g); X.bb(g);
@@ -380,7 +357,6 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     X.on((t) => { h.rotation.z = t * 0.5; h2.rotation.z = -t * 0.3; if (rays) rays.rotation.z = t * 0.18; gl.material.opacity = 0.32 + Math.sin(t * 2.4) * 0.1; });
   };
 
-  /* ===== motif: matahari gerhana (cakram hitam + korona + manik) ===== */
   MOTIF.sun = function (X, p) {
     const g = new T.Group(), r = X.cl(p.r, 1.7) * X.u, ca = X.cl(p.col, 0xff7a1a), cb = X.cl(p.col2, 0xffd98a);
     g.position.set(0, X.cl(p.y, X.yT + 3.2 * X.u), X.cl(p.z, 0.8 * X.u)); X.add(g); X.bb(g);
@@ -389,7 +365,7 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     const rays = X.pl(PLN, mAdd(AR.tRays(36), ca, 0.55), r * 8, r * 8, g); rays.renderOrder = 4;
     const rim = new T.Mesh(shareG(new T.RingGeometry(0.96, 1.07, 64)), new T.MeshBasicMaterial({ color: 0xfff1c0, transparent: true, opacity: 0.95, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
     rim.scale.setScalar(r); rim.position.z = 0.03; rim.renderOrder = 7; rim.frustumCulled = false; g.add(rim);
-    const rim2 = new T.Mesh(shareG(new T.RingGeometry(1.0, 1.55, 64)), mAdd(AR.tRingSoft(), cb, 0.9)); rim2.geometry = shareG(new T.PlaneGeometry(1, 1)); rim2.scale.set(r * 3.3, r * 3.3, 1); rim2.position.z = 0.02; rim2.renderOrder = 6; g.add(rim2);
+    const rim2 = new T.Mesh(PLN, mAdd(AR.tRingSoft(), cb, 0.9)); rim2.scale.set(r * 3.3, r * 3.3, 1); rim2.position.z = 0.02; rim2.renderOrder = 6; g.add(rim2);
     const disc = new T.Mesh(CIR, new T.MeshBasicMaterial({ color: 0x000000, fog: false })); disc.scale.setScalar(r); disc.position.z = 0.06; disc.renderOrder = 8; disc.frustumCulled = false; g.add(disc);
     const flames = [];
     for (let k = 0; k < 9; k++) { const f = X.pl(PLN_UP, mAdd(AR.tFlame(), k % 2 ? ca : cb, 0.9), r * 0.5, r * 0.9, g); f.position.z = 0.01; f.renderOrder = 5; flames.push(f); }
@@ -401,7 +377,6 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     });
   };
 
-  /* ===== motif: teratai mekar + kelopak melayang ===== */
   MOTIF.lotus = function (X, p) {
     const g = new T.Group(), r = X.cl(p.r, 1.5) * X.u, ca = X.cl(p.col, 0xff5ad0), cb = X.cl(p.col2, 0xffc8f0), pet = [];
     g.position.set(0, X.cl(p.y, X.yT + 0.2 * X.u), X.cl(p.z, 0.3 * X.u)); X.add(g);
@@ -420,7 +395,6 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     X.on((t) => { const br = 0.5 + 0.5 * Math.sin(t * 1.2); for (const [gp, t0, li, k] of pet) gp.rotation.x = t0 + (0.3 + li * 0.1) * br + Math.sin(t * 2 + k) * 0.03; g.position.y = X.cl(p.y, X.yT + 0.2 * X.u) + Math.sin(t * 1.4) * 0.08; core.scale.setScalar(r * (0.5 + br * 0.25)); gl.material.opacity = 0.35 + br * 0.2; });
   };
 
-  /* ===== motif: tombak/jarum cahaya melayang berdiri ===== */
   MOTIF.spears = function (X, p) {
     const n = X.cl(p.n, 14), R = X.cl(p.r, 3.4) * X.u, L = X.cl(p.len, 2.6) * X.u, ca = X.cl(p.col, X.c.a), arr = [];
     for (let k = 0; k < n; k++) {
@@ -433,7 +407,6 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     X.on((t) => { arr.forEach(([g, k, tr]) => { const a = (k / n) * TAU + t * 0.1 * X.cl(p.spin, 1), rr = R * (0.86 + 0.14 * hsh(k * 2.3)), up = (hsh(k * 5.1) * 0.4 + Math.sin(t * 1.2 + k * 1.9) * 0.2) * L; g.position.set(Math.cos(a) * rr, 0.2 + up + X.cl(p.y0, 0.2), Math.sin(a) * rr); g.rotation.set(Math.sin(a) * 0.22, 0, -Math.cos(a) * 0.22); }); });
   };
 
-  /* ===== motif: benda mengorbit (permata, kartu, kotak, koin, bola) ===== */
   MOTIF.orbit = function (X, p) {
     const n = X.cl(p.n, 6), R = X.cl(p.r, 3) * X.u, ca = X.cl(p.col, X.c.a), kind = p.shape || "gem", sz = X.cl(p.size, 0.34) * X.u, arr = [];
     const cols = p.cols || [ca, 0xffffff];
@@ -457,7 +430,6 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     X.on((t) => { arr.forEach(([m, k]) => { const a = (k / n) * TAU + t * sp * (p.rev ? -1 : 1), rr = R * (1 + 0.06 * Math.sin(t * 2 + k)); m.position.set(Math.cos(a) * rr, y0 + Math.sin(a) * rr * tilt + Math.sin(t * 1.3 + k * 2) * bob, Math.sin(a) * rr); if (!X.bbs.includes(m)) { if (kind == "card" || kind == "page" || kind == "heart" || kind == "suit" || kind == "note") { m.rotation.y = -a + PI / 2; m.rotation.z = Math.sin(t * 1.5 + k) * 0.35; } else m.rotation.set(t * spin * 0.7 + k, t * spin, 0); } }); });
   };
 
-  /* ===== motif: kolom cahaya vertikal ===== */
   MOTIF.beam = function (X, p) {
     const h = X.cl(p.h, 14) * X.u, r = X.cl(p.r, 0.9) * X.u, ca = X.cl(p.col, X.c.a), g = new T.Group(); X.add(g); g.position.y = X.cl(p.y, 0);
     const a = new T.Mesh(CYLO, mAdd(AR.tBeamUp(), ca, 0.28)); a.scale.set(r, h, r); a.position.y = h / 2; a.renderOrder = 3; a.frustumCulled = false; g.add(a);
@@ -465,7 +437,6 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     X.on((t) => { a.rotation.y = t * 0.6; a.material.opacity = 0.26 + Math.sin(t * 2.1) * 0.07; b.material.opacity = 0.2 + Math.sin(t * 3.3) * 0.06; const k = 1 + Math.sin(t * 1.5) * 0.08; a.scale.x = a.scale.z = r * k; });
   };
 
-  /* ===== motif: mahkota duri cahaya di atas kepala/badan ===== */
   MOTIF.crown = function (X, p) {
     const n = X.cl(p.n, 9), r = X.cl(p.r, 1.1) * X.u, h = X.cl(p.h, 1.1) * X.u, ca = X.cl(p.col, X.c.a), g = new T.Group(); g.position.set(0, X.cl(p.y, X.yT + 0.5 * X.u), X.cl(p.z, -0.3 * X.u)); X.add(g);
     const sp = [];
@@ -474,7 +445,6 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     X.on((t) => { g.rotation.y = t * 0.5; g.position.y = X.cl(p.y, X.yT + 0.5 * X.u) + Math.sin(t * 1.6) * 0.07; gl.material.opacity = 0.5 + Math.sin(t * 3) * 0.15; });
   };
 
-  /* ===== motif: lidah api bergoyang mengelilingi ===== */
   MOTIF.flames = function (X, p) {
     const n = X.cl(p.n, 10), R = X.cl(p.r, 3) * X.u, h = X.cl(p.h, 2.4) * X.u, ca = X.cl(p.col, X.c.a), cb = X.cl(p.col2, 0xffffff), arr = [];
     for (let k = 0; k < n; k++) { const f = X.pl(PLN_UP, mAdd(AR.tFlame(), k % 2 ? ca : cb, 0.85), h * 0.5, h, root0(X)); X.bb(f); f.renderOrder = 6; arr.push(f); }
@@ -482,7 +452,6 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
   };
   const root0 = (X) => X.root;
 
-  /* ===== motif: rantai berputar (heliks) ===== */
   MOTIF.chains = function (X, p) {
     const nc = X.cl(p.n, 3), nl = X.cl(p.links, 26), R = X.cl(p.r, 3) * X.u, ca = X.cl(p.col, 0xffffff);
     const lg = shareG(new T.TorusGeometry(0.16, 0.05, 6, 12).scale(1.5, 1, 1));
@@ -492,7 +461,6 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     X.on((t) => { for (let c = 0; c < nc; c++) for (let l = 0; l < nl; l++) { const s = l / (nl - 1) * 0.85 + 0.05; path(c, s, t); pb.copy(pa); path(c, s + 0.012, t); d.position.copy(pb); d.lookAt(pa); d.rotateZ((l % 2) * PI / 2); d.scale.setScalar(X.u * 0.75); d.updateMatrix(); im.setMatrixAt(c * nl + l, d.matrix); } im.instanceMatrix.needsUpdate = true; });
   };
 
-  /* ===== motif: cincin gimbal (armillary) berputar ===== */
   MOTIF.gyro = function (X, p) {
     const n = X.cl(p.n, 3), R = X.cl(p.r, 2.6) * X.u, ca = X.cl(p.col, X.c.a), g = new T.Group(); g.position.y = X.cl(p.y, X.yM + X.o.bh * 0.8); X.add(g);
     const rings = [];
@@ -500,7 +468,6 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     X.on((t) => rings.forEach(([m, tk, k]) => { m.rotation.set(t * (0.5 + k * 0.22) * (k % 2 ? 1 : -1), t * (0.3 + k * 0.17), k * 1.05); const a = t * (1.4 + k * 0.4); tk.position.set(Math.cos(a), Math.sin(a), 0); }));
   };
 
-  /* ===== motif: jam (Chronos): piringan vertikal + jarum + paku emas ber-kristal ===== */
   MOTIF.clock = function (X, p) {
     const g = new T.Group(), r = X.cl(p.r, 2.3) * X.u, ca = X.cl(p.col, 0xb46aff), cg = X.cl(p.gold, 0xffd070);
     g.position.set(0, X.cl(p.y, X.yT + 2.2 * X.u), X.cl(p.z, 0.9 * X.u)); X.add(g); X.bb(g);
@@ -513,7 +480,6 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     X.on((t) => { sp.rotation.z = t * 0.16; face.rotation.z = -t * 0.08; hmg.rotation.z = -t * 0.5; mmg.rotation.z = -t * 2.4; spokes.forEach((s0, k) => { s0.rotation.y = t * 2 + k; }); gl.material.opacity = 0.45 + Math.sin(t * 2) * 0.1; });
   };
 
-  /* ===== motif: kipas bilah/tombak di belakang (valkyrie, samurai) ===== */
   MOTIF.fan = function (X, p) {
     const n = X.cl(p.n, 7), L = X.cl(p.len, 4) * X.u, ca = X.cl(p.col, X.c.a), g = new T.Group(), arr = [];
     g.position.set(0, X.cl(p.y, X.yM + X.o.bh), X.cl(p.z, X.o.bd * 0.5)); X.add(g);
@@ -521,7 +487,6 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     X.on((t) => arr.forEach((gy, k) => { gy.position.z = Math.sin(t * 1.5 + k) * 0.05; gy.scale.setScalar(1 + Math.sin(t * 2 + k * 0.8) * 0.03); }));
   };
 
-  /* ===== motif: awan badai + petir menyambar ===== */
   MOTIF.storm = function (X, p) {
     const ca = X.cl(p.col, 0x9fe8ff), R = X.cl(p.r, 3.2) * X.u, yH = X.cl(p.y, X.yT + 3.8 * X.u), cl = [], g = new T.Group(); X.add(g);
     for (let k = 0; k < 12; k++) { const m = X.pl(PLN, mNrm(AR.tGlow(), lerpC(0x151c2c, 0x3a4660, hsh(k)), 0.97), 4.4 * X.u, 3 * X.u, g); X.bb(m); m.renderOrder = 6; cl.push(m); }
@@ -534,21 +499,18 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     });
   };
 
-  /* ===== motif: tentakel / pita bergelombang ===== */
   MOTIF.tentacles = function (X, p) {
     const n = X.cl(p.n, 6), L = X.cl(p.len, 4.4) * X.u, ca = X.cl(p.col, X.c.a), arr = [];
     for (let k = 0; k < n; k++) { const rb = mkRibbon(16, mAdd(AR.tBeam(), k % 2 ? 0xffffff : ca, 0.85), 5); X.add(rb); arr.push(rb); }
     X.on((t, cam) => arr.forEach((rb, k) => { const a0 = (k / n) * TAU + X.cl(p.rot, 0), pts = []; for (let j = 0; j <= 16; j++) { const u = j / 16, a = a0 + Math.sin(t * 1.3 + k * 1.7 + u * 3) * 0.5, r = (X.o.bw * 0.7 + u * L * 0.75); pts.push([Math.cos(a) * r, X.cl(p.y0, 0.3) + Math.sin(u * 2.6) * L * 0.5 + Math.sin(t * 2 + k + u * 5) * 0.25, Math.sin(a) * r]); } rb.userData.setPath(pts, (u) => (0.5 - 0.42 * u) * X.u, cam); }));
   };
 
-  /* ===== motif: pita meliuk dari atas (jester/badut) ===== */
   MOTIF.streamers = function (X, p) {
     const cols = p.cols || [0xff3a5a, 0xffd23a, 0x3ad0ff, 0x7aff5a], n = cols.length, arr = [], L = X.cl(p.len, 4) * X.u;
     for (let k = 0; k < n; k++) { const rb = mkRibbon(18, mNrm(AR.tHash(), cols[k], 0.95), 6); X.add(rb); arr.push(rb); }
     X.on((t, cam) => arr.forEach((rb, k) => { const pts = [], a0 = (k / n) * TAU + t * 0.6; for (let j = 0; j <= 18; j++) { const u = j / 18, a = a0 + u * 5.5, r = X.o.bw * 0.9 + u * 2.2 * X.u; pts.push([Math.cos(a) * r, X.yT + 1.4 * X.u - u * L * 0.9 + Math.sin(t * 3 + k + u * 8) * 0.12, Math.sin(a) * r]); } rb.userData.setPath(pts, (u) => (0.26 - 0.16 * u) * X.u, cam); }));
   };
 
-  /* ===== motif: balon badut berayun ===== */
   MOTIF.balloons = function (X, p) {
     const cols = p.cols || [0xff3a5a, 0xffd23a, 0x3ad0ff, 0x7aff5a, 0xff7ad8, 0xff9a2a], n = X.cl(p.n, 6), arr = [];
     for (let k = 0; k < n; k++) {
@@ -562,14 +524,12 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     X.on((t, cam) => arr.forEach(([g, k, rb]) => { const a = (k / n) * TAU + 0.5, rr = (1.5 + 0.45 * hsh(k * 3)) * X.u + X.o.bw * 0.5, hgt = X.yT + (1.9 + 1.0 * hsh(k)) * X.u + Math.sin(t * 1.1 + k * 2) * 0.22; g.position.set(Math.cos(a) * rr + Math.sin(t * 0.9 + k) * 0.15, hgt, Math.sin(a) * rr * 0.8 + X.o.bd * 0.4); g.rotation.z = Math.sin(t * 1.3 + k) * 0.12; const pts = []; for (let j = 0; j <= 8; j++) { const u = j / 8; pts.push([mix(g.position.x, Math.cos(a) * X.o.bw * 0.5, u) + Math.sin(u * 5 + t * 2 + k) * 0.1, mix(hgt - 0.65 * X.u, X.yT - 0.1, u), mix(g.position.z, X.o.bd * 0.5, u)]); } rb.userData.setPath(pts, () => 0.03 * X.u, cam); }));
   };
 
-  /* ===== motif: lonceng emas (jester) ===== */
   MOTIF.bells = function (X, p) {
     const n = X.cl(p.n, 5), arr = [], R = X.cl(p.r, 1.4) * X.u;
     for (let k = 0; k < n; k++) { const b = new T.Mesh(SPH, mSol(0xffd23a, 0xffa000, 0.6, 0.9, 0.2)); b.scale.setScalar(0.13 * X.u); b.frustumCulled = false; X.add(b); const gl = X.pl(PLN, mAdd(AR.tStar(), 0xfff2b0, 0), 0.7 * X.u, 0.7 * X.u); X.bb(gl); arr.push([b, gl, k]); }
     X.on((t) => arr.forEach(([b, gl, k]) => { const a = (k / n) * TAU + Math.sin(t * 0.7) * 0.4; b.position.set(Math.cos(a) * R, X.yT + 1.7 * X.u + Math.sin(t * 6 + k * 2) * 0.1, Math.sin(a) * R - 0.2 * X.u); gl.position.copy(b.position); const f = Math.max(0, Math.sin(t * 6 + k * 2)); gl.material.opacity = f * f; }));
   };
 
-  /* ===== motif: sabit raksasa melayang (reaper) ===== */
   MOTIF.scythe = function (X, p) {
     const g = new T.Group(), ca = X.cl(p.col, 0x55ffb0), s = X.u * X.cl(p.size, 1);
     g.position.set(X.cl(p.x, X.o.bw * 1.9), X.cl(p.y, X.yM + 0.9 * X.u), X.cl(p.z, X.o.bd * 0.55)); X.add(g);
@@ -582,7 +542,6 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     X.on((t) => { g.position.y = X.cl(p.y, X.yM + 0.9 * X.u) + Math.sin(t * 1.2) * 0.18; g.rotation.set(0.1, Math.sin(t * 0.5) * 0.2, X.cl(p.tilt, -0.35) + Math.sin(t * 0.9) * 0.05); gl.material.opacity = 0.45 + Math.sin(t * 2.3) * 0.15; });
   };
 
-  /* ===== motif: seringai raksasa (joker) ===== */
   MOTIF.grin = function (X, p) {
     const g = new T.Group(), r = X.cl(p.r, 2.6) * X.u, ca = X.cl(p.col, 0x7dff3a); g.position.set(0, X.cl(p.y, X.yT + 2.4 * X.u), X.cl(p.z, 0.9 * X.u)); X.add(g); X.bb(g);
     const gl = X.pl(PLN, mAdd(AR.tGlow(), ca, 0.5), r * 3, r * 2.3, g); gl.renderOrder = 4;
@@ -592,35 +551,30 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     X.on((t) => { const sq = 1 + Math.sin(t * 2.4) * 0.05; m.scale.set(r * 2 * sq, r * (1 + Math.sin(t * 2.4) * 0.07), 1); eyes.forEach((q, k) => { q.rotation.z = t * (k ? 1 : -1); q.scale.setScalar(r * (0.55 + 0.25 * Math.sin(t * 3 + k * 2))); }); gl.material.opacity = 0.4 + Math.sin(t * 2) * 0.12; });
   };
 
-  /* ===== motif: kabut/asap tebal ===== */
   MOTIF.smoke = function (X, p) {
     const n = X.cl(p.n, 10), R = X.cl(p.r, 2.8) * X.u, ca = X.cl(p.col, 0x7a3aff), arr = [], dark = p.dark;
     for (let k = 0; k < n; k++) { const m = X.pl(PLN, (dark ? mNrm : mAdd)(AR.tGlow(), dark ? lerpC(0x000000, ca, 0.15) : ca, 0), 2.4 * X.u, 2.4 * X.u); X.bb(m); m.renderOrder = 4; arr.push([m, k]); }
     X.on((t) => arr.forEach(([m, k]) => { const q = (t * 0.16 + k / n) % 1, a = (k / n) * TAU * 2.3 + t * 0.2, r = R * (0.5 + 0.7 * hsh(k * 4.1)) * (0.7 + q * 0.5); m.position.set(Math.cos(a) * r, 0.2 + q * (X.yT + 1.8 * X.u), Math.sin(a) * r); const sz = (1.5 + q * 2.6) * X.u; m.scale.set(sz, sz, 1); m.material.opacity = (dark ? 0.5 : 0.28) * Math.sin(q * PI); }));
   };
 
-  /* ===== motif: roda gigi hologram melayang ===== */
   MOTIF.gears = function (X, p) {
     const n = X.cl(p.n, 3), ca = X.cl(p.col, X.c.a), arr = [];
     for (let k = 0; k < n; k++) { const g = new T.Group(); X.add(g); const m = X.pl(PLN, mAdd(AR.ringTex("gear"), k % 2 ? 0xffffff : ca, 0.85), (1.9 - k * 0.35) * X.u, (1.9 - k * 0.35) * X.u, g); m.renderOrder = 5; arr.push([g, m, k]); }
     X.on((t) => arr.forEach(([g, m, k]) => { const a = (k / n) * TAU + t * 0.3; g.position.set(Math.cos(a) * 2.4 * X.u, X.yT + (0.6 + k * 0.7) * X.u, Math.sin(a) * 2.4 * X.u * 0.8 + 0.3); g.rotation.y = -a + PI / 2; m.rotation.z = t * (k % 2 ? 1 : -1) * 0.9; }));
   };
 
-  /* ===== motif: kristal besar tumbuh dari tanah mengelilingi ===== */
   MOTIF.crystals = function (X, p) {
     const n = X.cl(p.n, 8), R = X.cl(p.r, 3.2) * X.u, ca = X.cl(p.col, X.c.a), arr = [];
     for (let k = 0; k < n; k++) { const g = new T.Group(); X.add(g); const h = (0.9 + hsh(k * 7.3) * 1.5) * X.u; const m = new T.Mesh(CONE, mSol(lerpC(ca, 0xffffff, 0.25 * (k % 3)), ca, 0.8, 0.2, 0.15)); m.scale.set(0.3 * X.u, h, 0.3 * X.u); m.position.y = h / 2; m.frustumCulled = false; g.add(m); const m2 = new T.Mesh(CONE, mSol(0xffffff, ca, 0.5, 0.2, 0.15)); m2.scale.set(0.3 * X.u, h * 0.5, 0.3 * X.u); m2.rotation.x = PI; m2.position.y = -h * 0.2; m2.frustumCulled = false; g.add(m2); const a = (k / n) * TAU + hsh(k) * 0.3; g.position.set(Math.cos(a) * R, 0, Math.sin(a) * R); g.rotation.set(Math.sin(a) * 0.35, 0, -Math.cos(a) * 0.35); arr.push([g, m, k]); }
     X.on((t) => arr.forEach(([g, m, k]) => { m.material.emissiveIntensity = 0.55 + 0.4 * Math.sin(t * 2 + k * 1.3); }));
   };
 
-  /* ===== motif: pusaran partikel (tornado/vortex) ===== */
   MOTIF.vortex = function (X, p) {
     const n = X.cl(p.n, 70), ca = X.cl(p.col, X.c.a), R = X.cl(p.r, 2.6) * X.u, H = X.cl(p.h, 5) * X.u, P = mkPts(n, AR.tDot(), {}); X.add(P);
     const c1 = C3(ca), c2 = C3(0xffffff);
     X.on((t, cam, r, camera) => { P.userData.upd(r, camera); for (let k = 0; k < n; k++) { const q = ((t * 0.28 + k / n) % 1), a = k * 2.399 + q * 7 + t * 1.2, rr = R * (0.35 + q * 0.9); const cc = k % 4 ? c1 : c2; P.userData.set(k, Math.cos(a) * rr, q * H, Math.sin(a) * rr, cc.r, cc.g, cc.b, Math.sin(q * PI) * 0.85, (0.12 + 0.22 * hsh(k)) * X.u * 2.4); } P.userData.dirty(); });
   };
 
-  /* ===== motif: halaman melayang + goresan tinta (Unwritten) ===== */
   MOTIF.inkring = function (X, p) {
     const g = new T.Group(), R = X.cl(p.r, 3.2) * X.u; g.position.set(0, X.cl(p.y, X.yT + 1.2 * X.u), X.cl(p.z, 1.0 * X.u)); X.add(g); X.bb(g);
     const geo = shareG(new T.TorusGeometry(1, 0.075, 10, 72, 4.6));
@@ -631,8 +585,8 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
   };
 
   AR.motifs = MOTIF;
+  AR.WGEO = WGEO;
 })();
-/* ---------- bagian 3: partikel, resep 60 skin, dan pemasangan ke game ---------- */
 (function () {
   "use strict";
   const AR = window.ARA;
@@ -640,7 +594,6 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
   const { T, PI, TAU, clamp, sst, mix, hsh, C3, lerpC, mkPts } = AR;
   const MOTIF = AR.MOTIF;
 
-  /* ---- preset partikel: f(i, t, X) -> [x, y, z, alpha, ukuran] ---- */
   const PT = {
     sparkle: { tex: "star", n: 34, f: (i, t, X) => { const a = hsh(i * 1.7) * TAU, r = (0.25 + hsh(i * 2.9) * 1.1) * 3.5 * X.u, y = hsh(i * 5.3) * (X.yT + 3.6 * X.u) + 0.2, tw = Math.max(0, Math.sin(t * (1.2 + hsh(i) * 2.2) + i * 3.1)); return [Math.cos(a + t * 0.05) * r, y + Math.sin(t * 0.6 + i) * 0.15, Math.sin(a + t * 0.05) * r, tw * tw * tw, (0.28 + 0.4 * hsh(i * 9.1)) * X.u * 2.2]; } },
     rise: { tex: "dot", n: 46, f: (i, t, X) => { const q = (t * (0.18 + 0.22 * hsh(i * 3)) + hsh(i * 7.7)) % 1, a = hsh(i * 4.1) * TAU + q * 2.2, r = (0.35 + hsh(i * 2.3) * 0.95) * 3.1 * X.u * (1 - q * 0.35); return [Math.cos(a) * r, q * (X.yT + 3.2 * X.u), Math.sin(a) * r, Math.sin(q * PI) * 0.9, (0.12 + 0.16 * hsh(i * 6.1)) * X.u * 2.4 * (1 - q * 0.4)]; } },
@@ -660,10 +613,8 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     X.on((t, cam, r, camera) => { P.userData.upd(r, camera); for (let i = 0; i < n; i++) { const o = d.f(i, t, X), c = cc[i % cc.length]; P.userData.set(i, o[0], o[1], o[2], c.r, c.g, c.b, o[3] * al, o[4] * sz); } P.userData.dirty(); });
   }
 
-  /* ---- resep: g = tanah [kind, warna, warna2, kind2], m = motif [[nama, param]], p = partikel [[jenis, warna[], n, opsi]] ---- */
   const R = {};
   const G_ = (kind, col, col2, kind2) => ({ kind, col, col2, kind2 });
-  /* ===== 11 skin baru ===== */
   R.Celestial = { g: G_("celestial", 0xffc83a, 0xfff2c0, "rune"), m: [["wings", { kind: "angel", span: 5.0, col: 0xffb020, col2: 0xffd35a, lift: 0.34, sweep: -0.22 }], ["halo", { col: 0xffc83a, r: 1.15, n: 24, y: 4.3 }], ["beam", { col: 0xffd870, h: 16, r: 0.6 }], ["orbit", { shape: "gem", n: 5, r: 2.6, col: 0xffe39a, cols: [0xffe39a, 0xffffff], size: 0.22, y: 3 }]], p: [["sparkle", [0xffffff, 0xffe39a], 46], ["fall", [0xffd870, 0xffffff], 26, { tex: "petal", size: 0.8 }], ["rise", [0xffe39a], 26]] };
   R.Lotus = { g: G_("petal", 0xff4fc8, 0xffd0f4, "celestial"), m: [["lotus", { r: 1.6, col: 0xff4fc8, col2: 0xffd0f4 }], ["spears", { n: 18, r: 3.5, len: 2.8, col: 0xff9ae6 }], ["orbit", { shape: "orb", n: 6, r: 2.9, col: 0xff8ae0, size: 0.22, y: 3 }]], p: [["fall", [0xff7ad8, 0xffd0f4, 0xffffff], 34, { tex: "petal", size: 0.9 }], ["sparkle", [0xffffff, 0xffa0ec], 40], ["rise", [0xff7ad8], 24]] };
   R.Eclipse = { g: G_("sun", 0xff3a10, 0xffb040, "celestial"), m: [["sun", { r: 1.05, y: 3.9, z: 1.4, col: 0xff5a10, col2: 0xffc060 }], ["flames", { n: 12, r: 3.4, h: 2.2, col: 0xff4a10, col2: 0xffb040 }], ["crown", { n: 11, col: 0xffa030, r: 1.2 }]], p: [["rise", [0xff7a20, 0xffc060, 0xff3a10], 50], ["sparkle", [0xffe0a0, 0xffffff], 28], ["burst", [0xffb040], 30]] };
@@ -676,7 +627,6 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
   R.Valkyrie = { g: G_("celestial", 0x6ad0ff, 0xffe6a0, "frost"), m: [["wings", { kind: "feather2", span: 5.8, col: 0x7ad8ff, col2: 0xdff2ff, lift: 0.3, sweep: -0.2 }], ["fan", { n: 7, len: 4.2, col: 0x7ad8ff }], ["halo", { col: 0xffd870, r: 1.2, n: 16 }], ["orbit", { shape: "gem", n: 4, r: 2.4, col: 0xffe6a0, size: 0.2, y: 3.2 }]], p: [["fall", [0xffffff, 0xcfeaff], 28, { tex: "petal", size: 0.8 }], ["sparkle", [0xffffff, 0x9ae6ff, 0xffe6a0], 40]] };
   R.Reaper = { g: G_("skull", 0x55ffb0, 0xb8ffe0, "rune"), m: [["scythe", { col: 0x55ffb0, size: 1.45, x: 2.6 }], ["smoke", { n: 12, col: 0x55ffb0, dark: true, r: 3 }], ["orbit", { shape: "orb", n: 5, r: 3.0, col: 0x55ffb0, size: 0.34, y: 2.3, tilt: 0.3 }]], p: [["souls", [0x55ffb0, 0xb8ffe0], 16, { tex: "skull", size: 0.45, alpha: 0.7 }], ["rise", [0x55ffb0, 0x22cc88], 40], ["sparkle", [0xb8ffe0], 20]] };
   R.Tempest = { g: G_("wave", 0x9fe8ff, 0xffffff, "rune"), m: [["storm", { col: 0x9fe8ff }], ["vortex", { n: 80, col: 0x9fe8ff, r: 3, h: 6 }], ["orbit", { shape: "star", n: 5, r: 3, col: 0xffffff, size: 0.2, y: 2.4 }]], p: [["rain", [0x9fe8ff, 0xffffff], 70], ["sparkle", [0xffffff, 0x9fe8ff], 30]] };
-  /* ===== 49 skin lama: tiap skin punya kombinasi unik ===== */
   const S = (g, m, p) => ({ g, m, p });
   R.Scrapper = S(G_("gear", 0x9fd3ff, 0xffb04a), [["gears", { n: 3 }], ["orbit", { shape: "box", n: 5, r: 3, size: 0.28, cols: [0x9fd3ff, 0xc8d4e0] }]], [["rise", [0xffb04a, 0x9fd3ff], 30], ["sparkle", [0xffffff], 20]]);
   R.Copperline = S(G_("circuit", 0xffcf6b, 0xff9a3a), [["gyro", { n: 3, col: 0xffa040 }], ["orbit", { shape: "coin", n: 6, r: 3, col: 0xffcf6b, size: 0.3, y: 2 }]], [["sparkle", [0xffe9a0, 0xffffff], 34], ["rise", [0xffa040], 20]]);
@@ -727,7 +677,6 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
   R.Wraith = S(G_("rune", 0x7affc8, 0x1a3a30, "web"), [["wings", { kind: "bat", span: 4.4, col: 0x7affc8, col2: 0x0a1a18, y: 0, lift: 0.28 }], ["smoke", { n: 12, col: 0x7affc8, dark: true, r: 3 }]], [["souls", [0x7affc8, 0xffffff], 22, { tex: "skull", size: 0.8 }], ["rise", [0x7affc8], 30]]);
   R.Netherlord = S(G_("flame", 0xff5a1a, 0xff1a1a, "skull"), [["wings", { kind: "bat", span: 5, col: 0xff4a10, col2: 0x200404, y: 0, lift: 0.28 }], ["crown", { n: 9, col: 0xff5a1a, r: 1.3, h: 1.5 }], ["flames", { n: 12, r: 3.3, h: 2.5, col: 0xff3a10, col2: 0xffb040 }]], [["rise", [0xff5a1a, 0xff1a1a, 0xffb040], 60], ["souls", [0xff8a4a], 14, { tex: "skull" }]]);
 
-  /* ---- pemasangan ---- */
   function build(X, rec) {
     if (rec.g) MOTIF.ground(X, { kind: rec.g.kind, kind2: rec.g.kind2, col: rec.g.col, col2: rec.g.col2 });
     for (const [name, prm] of rec.m || []) { try { if (MOTIF[name]) MOTIF[name](X, prm || {}); } catch (e) { console.error("aura motif", name, e); } }
@@ -735,6 +684,7 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
   }
   function fallback(s) { return S(G_("celestial", C3(s.g).getHex(), 0xffffff), [["halo", { col: C3(s.g).getHex() }]], [["sparkle", [C3(s.g).getHex(), 0xffffff], 30]]); }
   AR.RECIPES = R;
+  AR.PT = PT; AR.PT_TEX = PT_TEX; AR.addPart = addPart;
   AR.attach = function (g, s, plan, o) {
     const i = SK.indexOf(s), rec = R[s.n] || fallback(s), X = AR.mkRig(s, o, i, rec);
     build(X, rec);
@@ -751,8 +701,415 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     return r;
   };
   /* matahari gerhana bawaan diganti motif 'sun' baru */
-  if (typeof skEclipseFx === "function") skEclipseFx = function () { return null; };
+  try { if (typeof skEclipseFx === "function") skEclipseFx = function () { return null; }; } catch (e) { /* binding const: biarkan */ }
   AR.QSCALE = () => { try { return typeof QT !== "undefined" && QT && QT.l != null ? [1, 0.7, 0.45][QT.l] || 1 : 1; } catch (e) { return 1; } };
+})();
+/* ---------- bagian 6: lapisan elit - shader api/kolom, petir, ular cahaya, komet, sayap berlapis, lubang hitam, kubah heksa ---------- */
+(function () {
+  "use strict";
+  const AR = window.ARA;
+  if (!AR || !AR.MOTIF || !AR.RECIPES || !AR.PT) return;
+  const { T, PI, TAU, clamp, sst, mix, hsh, C3, tex, mkRibbon, mAdd, mNrm } = AR;
+  const G = AR.G, MOTIF = AR.MOTIF, R = AR.RECIPES, PT = AR.PT;
+  const Q = () => (AR.QSCALE ? AR.QSCALE() : 1);
+  const cnt = (n, lo) => Math.max(lo == null ? 1 : lo, Math.round(n * Q()));
+  const shG = (g) => { g.boundingBox = new T.Box3(); g.boundingSphere = new T.Sphere(new T.Vector3(), 1e5); return g; };
+  const mkPath = (n) => Array.from({ length: n + 1 }, () => [0, 0, 0]);
+
+  /* ================= tekstur baru ================= */
+  AR.tBolt = () => tex("bolt", 32, 128, (x, w, h) => {
+    const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.36, "rgba(255,255,255,.8)"); g.addColorStop(0.5, "rgba(255,255,255,1)"); g.addColorStop(0.64, "rgba(255,255,255,.8)"); g.addColorStop(1, "rgba(255,255,255,0)");
+    x.fillStyle = g; x.fillRect(0, 0, w, h); x.globalCompositeOperation = "destination-in";
+    const v = x.createLinearGradient(0, 0, 0, h); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(0.07, "rgba(0,0,0,1)"); v.addColorStop(0.93, "rgba(0,0,0,1)"); v.addColorStop(1, "rgba(0,0,0,0)");
+    x.fillStyle = v; x.fillRect(0, 0, w, h);
+  });
+  /* jejak komet: kepala (v=0) terang, ekor (v=1) menghilang */
+  AR.tTrail = () => tex("trail", 32, 128, (x, w, h) => {
+    const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.32, "rgba(255,255,255,.7)"); g.addColorStop(0.5, "rgba(255,255,255,1)"); g.addColorStop(0.68, "rgba(255,255,255,.7)"); g.addColorStop(1, "rgba(255,255,255,0)");
+    x.fillStyle = g; x.fillRect(0, 0, w, h); x.globalCompositeOperation = "destination-in";
+    const v = x.createLinearGradient(0, 0, 0, h); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(0.55, "rgba(0,0,0,.45)"); v.addColorStop(1, "rgba(0,0,0,1)");
+    x.fillStyle = v; x.fillRect(0, 0, w, h);
+  });
+  AR.tScale = () => {
+    const t = tex("scale", 64, 64, (x) => {
+      x.strokeStyle = "#fff"; x.lineWidth = 3; x.shadowColor = "#fff"; x.shadowBlur = 4;
+      for (let r = 0; r < 2; r++) for (let c = -1; c < 3; c++) { x.beginPath(); x.arc(c * 32 + (r ? 16 : 0), r * 32 + 16, 16, 0, PI); x.stroke(); }
+      x.fillStyle = "rgba(255,255,255,.16)"; x.fillRect(0, 0, 64, 64);
+    });
+    t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(1, 9);
+    return t;
+  };
+  AR.tCrescent = () => tex("crescent", 256, 256, (x) => {
+    x.translate(128, 128); x.shadowColor = "#fff"; x.shadowBlur = 16;
+    const g = x.createLinearGradient(-110, 0, 110, 0); g.addColorStop(0, "rgba(255,255,255,.15)"); g.addColorStop(0.7, "rgba(255,255,255,.9)"); g.addColorStop(1, "rgba(255,255,255,1)");
+    x.fillStyle = g; x.beginPath(); x.arc(0, 0, 112, -2.0, 2.0, false); x.arc(-24.23, 0, 104.23, 1.79, -1.79, true); x.closePath(); x.fill();
+  });
+  AR.tRune = (k) => tex("rune" + k, 64, 64, (x) => {
+    x.translate(32, 32); x.strokeStyle = "#fff"; x.lineWidth = 4; x.lineCap = "round"; x.lineJoin = "round"; x.shadowColor = "#fff"; x.shadowBlur = 8;
+    x.beginPath(); x.moveTo(0, -22); x.lineTo(0, 22);
+    const n = 2 + ((hsh(k * 3.1) * 3) | 0);
+    for (let i = 0; i < n; i++) { const y0 = -20 + hsh(k * 7 + i) * 30, s = hsh(k * 5 + i * 2) > 0.5 ? 1 : -1, dy = (hsh(k * 9 + i) - 0.5) * 30; x.moveTo(0, y0); x.lineTo(s * (8 + hsh(k + i * 3) * 10), y0 + dy); }
+    x.stroke();
+  });
+  AR.tCrack = () => tex("crack", 512, 512, (x) => {
+    x.translate(256, 256); x.strokeStyle = "#fff"; x.lineCap = "round"; x.shadowColor = "#fff"; x.shadowBlur = 10;
+    for (let i = 0; i < 16; i++) {
+      let a = (i / 16) * TAU + (hsh(i * 1.7) - 0.5) * 0.3, px = 0, py = 0; const L = 70 + hsh(i * 3.3) * 170, N = 7;
+      for (let s = 1; s <= N; s++) { a += (hsh(i * 11 + s) - 0.5) * 0.55; const d = L / N; x.lineWidth = Math.max(1.2, 5 * (1 - s / N)); x.beginPath(); x.moveTo(px, py); px += Math.cos(a) * d; py += Math.sin(a) * d; x.lineTo(px, py); x.stroke(); }
+    }
+    const g = x.createRadialGradient(0, 0, 0, 0, 0, 90); g.addColorStop(0, "rgba(255,255,255,.9)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(-256, -256, 512, 512);
+  });
+
+  /* ================= shader ================= */
+  const VS = `varying vec2 vUv; varying vec3 vN; varying vec3 vV; varying vec3 vP;
+void main(){ vUv=uv; vP=position; vec4 mv=modelViewMatrix*vec4(position,1.0); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }`;
+  const HDR = `uniform float uT,uO,uF,uQ; uniform vec3 uA,uB; varying vec2 vUv; varying vec3 vN; varying vec3 vV; varying vec3 vP;
+float h21(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h21(i),h21(i+vec2(1.0,0.0)),f.x),mix(h21(i+vec2(0.0,1.0)),h21(i+vec2(1.0,1.0)),f.x),f.y); }
+float fbm(vec2 p){ float a=0.5,s=0.0; for(int i=0;i<3;i++){ s+=a*vn(p); p=p*2.03+vec2(17.3,9.1); a*=0.5; } return s*1.14; }
+`;
+  const FR = {};
+  /* kolom api/energi: noise bergulir ke atas, tepi menyala */
+  FR.column = `void main(){
+  float y=vUv.y, s=uT*uF;
+  float n=fbm(vec2((vP.x+vP.z)*2.4+vP.z*1.3, y*3.2-s*1.6));
+  float fr=pow(1.0-abs(dot(normalize(vN),normalize(vV))),1.3);
+  float body=smoothstep(0.2,0.8,n+(1.0-y)*0.5-0.26);
+  float a=body*smoothstep(1.0,0.5,y)*smoothstep(0.0,0.05,y)*(0.4+0.9*fr);
+  vec3 c=mix(uB,uA,smoothstep(0.25,0.85,n))*(1.0+body*0.7);
+  gl_FragColor=vec4(c,a*uO);
+}`;
+  /* cakram akresi lubang hitam */
+  FR.disc = `void main(){
+  vec2 p=vUv*2.0-1.0; float r=length(p); float an=atan(p.y,p.x);
+  float tw=an+2.4/(r+0.12)-uT*1.3;
+  float arms=0.5+0.5*sin(tw*3.0+vn(vec2(an*1.3,r*3.0-uT*0.4))*3.0);
+  float ring=smoothstep(1.0,0.78,r)*smoothstep(0.14,0.34,r);
+  float hot=smoothstep(0.5,0.14,r);
+  float a=ring*(0.25+0.75*arms)+hot*0.9;
+  vec3 c=mix(uA,uB,smoothstep(0.9,0.2,r));
+  gl_FragColor=vec4(c*(1.0+hot),a*uO);
+}`;
+  /* gelombang kejut di tanah */
+  FR.shock = `void main(){
+  vec2 p=vUv*2.0-1.0; float r=length(p); if(r>1.0) discard;
+  float an=atan(p.y,p.x);
+  float n=vn(vec2(an*2.5+uT*0.5,uQ*4.0));
+  float rr=uQ*0.96+(n-0.5)*0.07*uQ;
+  float d=abs(r-rr); float w=0.04+0.05*(1.0-uQ);
+  float line=smoothstep(w,0.0,d);
+  float tail=exp(-(rr-r)*9.0)*step(r,rr);
+  float a=(line+tail*0.35)*pow(1.0-uQ,1.4)*smoothstep(1.0,0.9,r);
+  vec3 c=mix(uA,uB,clamp(line,0.0,1.0));
+  gl_FragColor=vec4(c*1.2,a*uO);
+}`;
+  /* kubah heksagon holografik */
+  FR.hex = `float hexd(vec2 p){ return max(dot(abs(p),vec2(0.5,0.866)),abs(p.x)); }
+void main(){
+  float an=atan(vP.z,vP.x)/6.2831853*14.0;
+  vec2 p=vec2(an,vP.y*4.2); vec2 rr=vec2(1.0,1.7320508), h=rr*0.5;
+  vec2 a=mod(p,rr)-h, b=mod(p-h,rr)-h; vec2 gv=dot(a,a)<dot(b,b)?a:b;
+  float e=smoothstep(0.38,0.47,hexd(gv));
+  float fr=pow(1.0-abs(dot(normalize(vN),normalize(vV))),2.0);
+  float sc=smoothstep(0.9,1.0,sin(vP.y*7.0-uT*2.4)*0.5+0.5);
+  float pulse=0.6+0.4*sin(uT*2.0+vP.y*4.0);
+  float al=(fr*0.7+e*(0.14+fr*0.7)+sc*fr*0.5)*pulse;
+  vec3 c=mix(uA,uB,clamp(fr+sc*0.6,0.0,1.0));
+  gl_FragColor=vec4(c*1.2,al*uO);
+}`;
+  function shMat(frag, ca, cb, op) {
+    const m = new T.ShaderMaterial({
+      uniforms: { uT: { value: 0 }, uO: { value: op == null ? 1 : op }, uF: { value: 1 }, uQ: { value: 0 }, uA: { value: C3(ca) }, uB: { value: C3(cb) } },
+      vertexShader: VS, fragmentShader: HDR + frag, transparent: true, depthWrite: false, side: 2, blending: T.AdditiveBlending,
+    });
+    m.fog = false;
+    return m;
+  }
+  const CYLT = shG(new T.CylinderGeometry(0.42, 1, 1, 28, 1, true));
+  const SPHH = shG(new T.SphereGeometry(1, 28, 18));
+  const RING_G = shG(new T.RingGeometry(0.97, 1.07, 72));
+
+  /* ================= motif: kolom api/energi ================= */
+  MOTIF.pillar = function (X, p) {
+    const u = X.u, h = X.cl(p.h, 12) * u, r = X.cl(p.r, 1.1) * u, ca = X.cl(p.col, X.c.a), cb = X.cl(p.col2, 0xffffff), g = new T.Group(), mats = [];
+    g.position.y = X.cl(p.y, 0); X.add(g);
+    const geo = p.taper ? CYLT : G.CYLO;
+    const layers = Q() < 0.6 ? [[1, 1, ca, cb, 0.95]] : [[1.7, 0.55, ca, ca, 0.5], [1, 1, ca, cb, 0.95], [0.46, 1, cb, 0xffffff, 0.9]];
+    layers.forEach(([k, hk, c1, c2, op], i) => {
+      const m = shMat(FR.column, c1, c2, op); m.uniforms.uF.value = 1 + i * 0.3; mats.push(m);
+      const me = new T.Mesh(geo, m); me.scale.set(r * k, h * hk, r * k); me.position.y = h * hk * 0.5; me.frustumCulled = false; me.renderOrder = 3 + i; g.add(me);
+    });
+    const base = X.pl(G.PLN, mAdd(AR.tGlow(), ca, 0.7), r * 5, r * 5, g); base.rotation.x = -PI / 2; base.position.y = 0.06; base.renderOrder = 2;
+    X.on((t) => { for (const m of mats) m.uniforms.uT.value = t; base.material.opacity = 0.55 + Math.sin(t * 3.1) * 0.15; });
+  };
+
+  /* ================= motif: kubah heksa ================= */
+  MOTIF.shell = function (X, p) {
+    const r0 = X.cl(p.r, 1.9) * X.u, m = shMat(FR.hex, X.cl(p.col, X.c.a), X.cl(p.col2, 0xffffff), X.cl(p.op, 0.85));
+    const me = new T.Mesh(SPHH, m); me.position.y = X.cl(p.y, X.yB); me.frustumCulled = false; me.renderOrder = 10; X.add(me);
+    X.on((t) => { m.uniforms.uT.value = t; me.rotation.y = t * 0.25; const k = 1 + Math.sin(t * 2.2) * 0.025; me.scale.set(r0 * k, r0 * 1.12 * k, r0 * k); });
+  };
+
+  /* ================= motif: lubang hitam ================= */
+  MOTIF.blackhole = function (X, p) {
+    const g = new T.Group(), r = X.cl(p.r, 1.0) * X.u, ca = X.cl(p.col, 0xa040ff), cb = X.cl(p.col2, 0xffffff);
+    g.position.set(0, X.cl(p.y, X.yT + 3.4 * X.u), X.cl(p.z, 0.8 * X.u)); X.add(g); X.bb(g);
+    const m = shMat(FR.disc, ca, cb, 1), disc = new T.Mesh(G.PLN, m); disc.scale.set(r * 5.4, r * 5.4, 1); disc.rotation.x = -1.1; disc.frustumCulled = false; disc.renderOrder = 6; g.add(disc);
+    const gl = X.pl(G.PLN, mAdd(AR.tGlow(), ca, 0.55), r * 6.5, r * 6.5, g); gl.renderOrder = 4;
+    const ring = new T.Mesh(RING_G, mAdd(null, cb, 0.95)); ring.scale.setScalar(r * 1.12); ring.position.z = 0.04; ring.frustumCulled = false; ring.renderOrder = 7; g.add(ring);
+    const core = new T.Mesh(G.CIR, new T.MeshBasicMaterial({ color: 0x000000, fog: false })); core.scale.setScalar(r); core.position.z = 0.08; core.frustumCulled = false; core.renderOrder = 8; g.add(core);
+    const n = cnt(30, 10), P = AR.mkPts(n, AR.tDot(), {}); g.add(P);
+    const c1 = C3(ca), c2 = C3(cb);
+    X.on((t, cam, rr, camera) => {
+      m.uniforms.uT.value = t; ring.rotation.z = t * 0.6; gl.material.opacity = 0.45 + Math.sin(t * 2.2) * 0.12;
+      P.userData.upd(rr, camera);
+      for (let i = 0; i < n; i++) { const q = (t * 0.3 + i / n) % 1, a = i * 2.4 + t * (1.0 + 3.0 * q), d = r * (3.3 - 2.3 * Math.pow(q, 1.2)), cc = i % 3 ? c1 : c2; P.userData.set(i, Math.cos(a) * d, Math.sin(a) * d * 0.4, 0.02, cc.r, cc.g, cc.b, Math.sin(q * PI) * 0.9, (0.1 + 0.16 * hsh(i)) * X.u * 2.4 * (1 - q * 0.6)); }
+      P.userData.dirty();
+    });
+  };
+
+  /* ================= motif: petir mengitari badan ================= */
+  MOTIF.arcs = function (X, p) {
+    const n = cnt(X.cl(p.n, 3), 1), ca = X.cl(p.col, X.c.a), R0 = X.cl(p.r, 1.8) * X.u, y0 = X.cl(p.y, X.yB), rate = X.cl(p.rate, 3.2), SEG = 11, arr = [];
+    const wg = (q) => 0.34 * X.u * (0.25 + Math.sin(q * PI) * 0.75), wc = (q) => 0.1 * X.u * (0.25 + Math.sin(q * PI) * 0.75);
+    for (let k = 0; k < n; k++) {
+      const glow = mkRibbon(SEG, mAdd(AR.tBolt(), ca, 1), 8), core = mkRibbon(SEG, mAdd(AR.tBolt(), 0xffffff, 1), 9);
+      X.add(glow); X.add(core); arr.push({ glow, core, pts: mkPath(SEG), k });
+    }
+    const A = [0, 0, 0], B = [0, 0, 0];
+    const sph = (th, el, rr, o) => { const ce = Math.cos(el); o[0] = Math.cos(th) * ce * rr; o[1] = Math.max(0.12, y0 + Math.sin(el) * rr * 0.9); o[2] = Math.sin(th) * ce * rr; };
+    X.on((t, cam) => arr.forEach((a) => {
+      const f = t * rate + a.k * 0.37, ev = Math.floor(f), ph = f - ev, life = ph < 0.55 ? 1 - ph / 0.55 : 0;
+      a.glow.visible = a.core.visible = life > 0.02;
+      if (life <= 0.02) return;
+      const s = ev * 7.31 + a.k * 13.7, jt = Math.floor(t * 30) * 0.17, amp = R0 * 0.5;
+      sph(hsh(s) * TAU, (hsh(s + 1.3) - 0.3) * 1.6, R0 * (0.7 + 0.5 * hsh(s + 2.1)), A);
+      sph(hsh(s + 3.7) * TAU, (hsh(s + 4.9) - 0.3) * 1.6, R0 * (0.7 + 0.5 * hsh(s + 5.3)), B);
+      for (let j = 0; j <= SEG; j++) {
+        const q = j / SEG, e = Math.sin(q * PI), pt = a.pts[j], sd = s + j * 1.91 + jt;
+        pt[0] = mix(A[0], B[0], q) + (hsh(sd) - 0.5) * amp * e; pt[1] = mix(A[1], B[1], q) + (hsh(sd + 7.7) - 0.5) * amp * e; pt[2] = mix(A[2], B[2], q) + (hsh(sd + 15.1) - 0.5) * amp * e;
+      }
+      const fl = (0.55 + 0.45 * Math.sin(t * 90 + a.k)) * life;
+      a.glow.userData.setPath(a.pts, wg, cam); a.core.userData.setPath(a.pts, wc, cam);
+      a.glow.material.opacity = fl; a.core.material.opacity = Math.min(1, fl * 1.3);
+    }));
+  };
+
+  /* ================= motif: ular cahaya melilit ================= */
+  MOTIF.serpent = function (X, p) {
+    const SEG = Q() < 0.6 ? 22 : 38, n = cnt(X.cl(p.n, 1), 1), ca = X.cl(p.col, X.c.a), cb = X.cl(p.col2, 0xffffff), R0 = X.cl(p.r, 2.4) * X.u, H = X.cl(p.h, 4.2) * X.u, spd = X.cl(p.spd, 0.9), dt = X.cl(p.dt, 0.075), pw = X.cl(p.w, 0.55), arr = [];
+    const wf = (q) => X.u * pw * (Math.pow(1 - q, 0.8) * 0.9 + 0.05);
+    for (let k = 0; k < n; k++) {
+      const body = mkRibbon(SEG, mAdd(AR.tBolt(), ca, 0.85), 6), sc = mkRibbon(SEG, mAdd(AR.tScale(), cb, 0.55), 7);
+      X.add(body); X.add(sc);
+      const head = X.pl(G.PLN, mAdd(AR.tStar(), cb, 1), 0.95 * X.u, 0.95 * X.u); X.bb(head); head.renderOrder = 9;
+      arr.push({ body, sc, head, k, pts: mkPath(SEG) });
+    }
+    const hp = (k, tau, o) => {
+      const a = tau * spd * (k % 2 ? -1 : 1) + k * 2.4, r = R0 * (1 + 0.18 * Math.sin(tau * 1.7 + k));
+      o[0] = Math.cos(a) * r; o[1] = Math.max(0.15, X.yB + H * 0.3 + Math.sin(tau * 0.8 + k * 1.9) * H * 0.5); o[2] = Math.sin(a) * r;
+    };
+    X.on((t, cam) => arr.forEach((a) => {
+      for (let j = 0; j <= SEG; j++) hp(a.k, t - j * dt, a.pts[j]);
+      a.body.userData.setPath(a.pts, wf, cam); a.sc.userData.setPath(a.pts, wf, cam);
+      const h0 = a.pts[0]; a.head.position.set(h0[0], h0[1], h0[2]); const s = X.u * (0.9 + 0.2 * Math.sin(t * 7 + a.k)); a.head.scale.set(s, s, 1);
+    }));
+  };
+
+  /* ================= motif: komet mengorbit dengan ekor ================= */
+  MOTIF.comets = function (X, p) {
+    const n = cnt(X.cl(p.n, 5), 2), R0 = X.cl(p.r, 3) * X.u, ca = X.cl(p.col, X.c.a), cb = X.cl(p.col2, 0xffffff), SEG = 12, dt = X.cl(p.dt, 0.05), sp = X.cl(p.spd, 0.9), y0 = X.cl(p.y, X.yM + X.o.bh * 0.55), hw = X.cl(p.w, 0.42) * X.u, arr = [];
+    const wf = (q) => hw * (1 - q) * 0.95 + 0.01;
+    for (let k = 0; k < n; k++) {
+      const rb = mkRibbon(SEG, mAdd(AR.tTrail(), k % 2 ? cb : ca, 0.95), 7); X.add(rb);
+      const hd = X.pl(G.PLN, mAdd(AR.tStar(), cb, 1), 0.7 * X.u, 0.7 * X.u); X.bb(hd); hd.renderOrder = 9;
+      arr.push({ rb, hd, k, pts: mkPath(SEG) });
+    }
+    const pos = (k, t, o) => {
+      const a = (k / n) * TAU + t * sp * (k % 2 ? -1 : 1), incl = 0.45 + 0.9 * hsh(k * 3.7), psi = hsh(k * 5.1) * TAU, r = R0 * (0.85 + 0.3 * hsh(k * 9.9)) * (1 + 0.08 * Math.sin(t * 1.6 + k));
+      const cx = Math.cos(a) * r, cz0 = Math.sin(a) * r, cy = cz0 * Math.sin(incl), cz = cz0 * Math.cos(incl);
+      o[0] = cx * Math.cos(psi) - cz * Math.sin(psi); o[1] = Math.max(0.15, y0 + cy * 0.6 + Math.sin(t * 1.3 + k * 2) * 0.2); o[2] = cx * Math.sin(psi) + cz * Math.cos(psi);
+    };
+    X.on((t, cam) => arr.forEach((a) => {
+      for (let j = 0; j <= SEG; j++) pos(a.k, t - j * dt, a.pts[j]);
+      a.rb.userData.setPath(a.pts, wf, cam);
+      const h0 = a.pts[0]; a.hd.position.set(h0[0], h0[1], h0[2]); const s = X.u * (0.7 + 0.2 * Math.sin(t * 8 + a.k * 2)); a.hd.scale.set(s, s, 1);
+    }));
+  };
+
+  /* ================= motif: bilah sabit melayang (efek tebasan) ================= */
+  MOTIF.slashes = function (X, p) {
+    const n = cnt(X.cl(p.n, 3), 1), R0 = X.cl(p.r, 3.1) * X.u, ca = X.cl(p.col, X.c.a), sz = X.cl(p.size, 1.9) * X.u, y0 = X.cl(p.y, X.yM + X.o.bh * 0.7), sp = X.cl(p.spd, 1.3), arr = [];
+    for (let k = 0; k < n; k++) {
+      const dir = k % 2 ? -1 : 1;
+      for (let j = 0; j < 3; j++) {
+        const gy = new T.Group(); X.add(gy);
+        const m = new T.Mesh(G.PLN, mAdd(AR.tCrescent(), j ? ca : 0xffffff, [0.95, 0.5, 0.25][j])); const s = sz * (1 - j * 0.08);
+        m.scale.set(s, s, 1); m.position.x = R0; m.rotation.set(0, dir * (PI / 2), dir * (0.35 + 0.2 * k)); m.frustumCulled = false; m.renderOrder = 7 - j; gy.add(m);
+        arr.push([gy, k, j, dir]);
+      }
+    }
+    X.on((t) => arr.forEach(([gy, k, j, dir]) => { gy.rotation.y = t * sp * dir + (k / n) * TAU - j * 0.22 * dir; gy.position.y = y0 + Math.sin(t * 1.7 + k * 2) * 0.35 + k * 0.4 - 0.4; }));
+  };
+
+  /* ================= motif: rune melayang naik ================= */
+  MOTIF.runes = function (X, p) {
+    const n = cnt(X.cl(p.n, 9), 4), R0 = X.cl(p.r, 2.8) * X.u, H = X.cl(p.h, 5) * X.u, ca = X.cl(p.col, X.c.a), arr = [];
+    for (let k = 0; k < n; k++) { const m = X.pl(G.PLN, mAdd(AR.tRune(k % 6), k % 3 ? ca : 0xffffff, 0), 0.7 * X.u, 0.7 * X.u); X.bb(m); m.renderOrder = 8; arr.push([m, k]); }
+    X.on((t) => arr.forEach(([m, k]) => { const q = (t * 0.13 + k / n) % 1, a = k * 2.4 + t * 0.6 + q * 2, r = R0 * (1 + 0.15 * Math.sin(t + k * 3)), s = 0.62 * X.u * (0.8 + 0.4 * Math.sin(t * 3 + k)); m.position.set(Math.cos(a) * r, 0.3 + q * H, Math.sin(a) * r); m.scale.set(s, s, 1); m.material.opacity = Math.sin(q * PI) * 0.9; }));
+  };
+
+  /* ================= motif: cincin ukiran naik dari tanah ================= */
+  MOTIF.risers = function (X, p) {
+    const n = cnt(X.cl(p.n, 4), 2), r = X.cl(p.r, 2.6) * X.u, H = X.cl(p.h, 5) * X.u, ca = X.cl(p.col, X.c.a), kind = p.kind || "celestial", arr = [];
+    for (let k = 0; k < n; k++) { const m = X.pl(G.PLN, mAdd(AR.ringTex(kind), k % 2 ? 0xffffff : ca, 0), r * 2, r * 2); m.rotation.x = -PI / 2; m.renderOrder = 3; arr.push([m, k]); }
+    X.on((t) => arr.forEach(([m, k]) => { const q = (t * 0.3 + k / n) % 1, sc = r * (1 - 0.45 * q); m.position.y = 0.12 + q * H; m.scale.set(sc * 2, sc * 2, 1); m.rotation.z = t * 0.8 * (k % 2 ? 1 : -1); m.material.opacity = Math.sin(q * PI) * 0.75; }));
+  };
+
+  /* ================= motif: gelombang kejut + retakan tanah ================= */
+  MOTIF.shock = function (X, p) {
+    const n = cnt(X.cl(p.n, 3), 1), r = X.cl(p.r, 5.4) * X.u, ca = X.cl(p.col, X.c.a), cb = X.cl(p.col2, 0xffffff), per = X.cl(p.per, 2.6), rings = [];
+    for (let k = 0; k < n; k++) {
+      const m = shMat(FR.shock, ca, cb, 1), me = new T.Mesh(G.PLN, m); me.scale.set(r * 2, r * 2, 1); me.rotation.x = -PI / 2; me.position.y = 0.08 + k * 0.004; me.frustumCulled = false; me.renderOrder = 2; X.add(me); rings.push([m, k]);
+    }
+    const crack = X.pl(G.PLN, mAdd(AR.tCrack(), ca, 0), r * 1.1, r * 1.1); crack.rotation.x = -PI / 2; crack.position.y = 0.09; crack.renderOrder = 3;
+    X.on((t) => {
+      for (const [m, k] of rings) { m.uniforms.uT.value = t; m.uniforms.uQ.value = (t / per + k / n) % 1; }
+      const f = t / per, ph = f - Math.floor(f); crack.material.opacity = Math.pow(1 - ph, 2) * 0.85; crack.rotation.z = Math.floor(f) * 1.3;
+    });
+  };
+
+  /* ================= motif: meteor jatuh menghantam tanah ================= */
+  MOTIF.meteors = function (X, p) {
+    const n = cnt(X.cl(p.n, 4), 2), SEG = 10, R0 = X.cl(p.r, 3.6) * X.u, H = X.cl(p.h, 9) * X.u, per = X.cl(p.per, 2.1), ca = X.cl(p.col, X.c.a), cb = X.cl(p.col2, 0xffffff), hw = X.cl(p.w, 0.5) * X.u, arr = [];
+    const wf = (q) => hw * (1 - q) * 0.95 + 0.01, S = [0, 0, 0], E = [0, 0, 0];
+    for (let k = 0; k < n; k++) {
+      const rb = mkRibbon(SEG, mAdd(AR.tTrail(), ca, 1), 8); X.add(rb);
+      const hd = X.pl(G.PLN, mAdd(AR.tStar(), cb, 1), 0.9 * X.u, 0.9 * X.u); X.bb(hd); hd.renderOrder = 9;
+      const fl = X.pl(G.PLN, mAdd(AR.tGlow(), ca, 0), 1, 1); fl.rotation.x = -PI / 2; fl.position.y = 0.1; fl.renderOrder = 5;
+      arr.push({ rb, hd, fl, k, pts: mkPath(SEG) });
+    }
+    X.on((t, cam) => arr.forEach((a) => {
+      const f = t / per + a.k / n, ev = Math.floor(f), ph = f - ev, s0 = ev * 5.17 + a.k * 11.3;
+      E[0] = Math.cos(hsh(s0) * TAU) * R0 * (0.35 + 0.75 * hsh(s0 + 1)); E[1] = 0.1; E[2] = Math.sin(hsh(s0) * TAU) * R0 * (0.35 + 0.75 * hsh(s0 + 1));
+      S[0] = E[0] + (hsh(s0 + 2) - 0.5) * H * 0.9; S[1] = H; S[2] = E[2] + (hsh(s0 + 3) - 0.5) * H * 0.9;
+      if (ph < 0.75) {
+        const fp = ph / 0.75;
+        for (let j = 0; j <= SEG; j++) { const sj = Math.max(0, fp - j * 0.045), pt = a.pts[j]; pt[0] = mix(S[0], E[0], sj); pt[1] = mix(S[1], E[1], sj); pt[2] = mix(S[2], E[2], sj); }
+        a.rb.visible = true; a.rb.userData.setPath(a.pts, wf, cam);
+        a.hd.visible = true; const h0 = a.pts[0]; a.hd.position.set(h0[0], h0[1], h0[2]); const sc = X.u * 0.9; a.hd.scale.set(sc, sc, 1); a.fl.visible = false;
+      } else {
+        const q = (ph - 0.75) / 0.25; a.rb.visible = false; a.hd.visible = false; a.fl.visible = true;
+        a.fl.position.x = E[0]; a.fl.position.z = E[2]; const sc = X.u * (1 + q * 3.4); a.fl.scale.set(sc, sc, 1); a.fl.material.opacity = (1 - q) * 0.9;
+      }
+    }));
+  };
+
+  /* ================= motif: sayap berlapis (3 lapis: utama, bayangan besar, sayap bawah) ================= */
+  MOTIF.wingsX = function (X, p) {
+    const o = X.o, span = X.cl(p.span, 4.4) * X.u, col = X.cl(p.col, X.c.a), col2 = X.cl(p.col2, 0xffffff), T0 = AR.wingTex(p.kind || "angel"), flap = X.cl(p.flap, 1), y0 = X.cl(p.y, o.Y + o.bh * 0.85), lift0 = X.cl(p.lift, -0.05), sw0 = X.cl(p.sweep, -0.3), ws = [];
+    const layers = [
+      { s: 1, a: 1, dl: 0, ds: 0, ph: 0, dy: 0, z: 0.15, main: 1 },
+      { s: 1.4, a: 0.36, dl: 0.2, ds: -0.42, ph: 0.8, dy: 0.1, z: 0.1 },
+      { s: 0.64, a: 0.6, dl: -0.62, ds: 0.28, ph: 1.6, dy: -0.35, z: 0.2 },
+    ].slice(0, Q() < 0.6 ? 2 : 3);
+    for (const L of layers) for (const sd of [-1, 1]) {
+      const piv = new T.Group(); piv.position.set(sd * o.bw * 0.34, y0 + o.bh * L.dy, o.bd * (L.main ? X.cl(p.z, L.z) : L.z)); X.add(piv);
+      const hold = new T.Group(); piv.add(hold); hold.scale.x = sd;
+      const sp = span * L.s, back = X.pl(AR.WGEO, mAdd(T0, col, 0.32 * L.a), sp * 1.1, sp * 1.12, hold); back.position.z = -0.04; back.renderOrder = 3;
+      if (L.main) {
+        const front = X.pl(AR.WGEO, (p.add ? mAdd : mNrm)(T0, col2 == 0xffffff ? C3(col).lerp(C3(0xffffff), 0.3) : col2, 1), sp, sp, hold); front.renderOrder = 4;
+        if (!p.add) { const tint = X.pl(AR.WGEO, mAdd(T0, col, 0.22), sp, sp, hold); tint.position.z = 0.02; tint.renderOrder = 5; }
+        const rim = X.pl(AR.WGEO, mAdd(T0, 0xffffff, 0.2), sp * 1.03, sp * 1.03, hold); rim.position.z = 0.04; rim.renderOrder = 6;
+      } else {
+        const gh = X.pl(AR.WGEO, mAdd(T0, C3(col).lerp(C3(col2), 0.4), 0.8 * L.a), sp, sp, hold); gh.renderOrder = 4;
+      }
+      ws.push([piv, sd, L]);
+    }
+    X.on((t) => { for (const [piv, sd, L] of ws) { const f = Math.sin(t * 1.6 * flap + 0.5 + L.ph) * 0.12 * flap; piv.rotation.z = sd * (lift0 + L.dl + f); piv.rotation.y = sd * (sw0 + L.ds + Math.sin(t * 1.6 * flap + L.ph) * 0.08 * flap); } });
+  };
+
+  /* ================= preset partikel baru ================= */
+  PT.ember = { tex: "dot", n: 54, f: (i, t, X) => { const q = (t * (0.25 + 0.35 * hsh(i * 3)) + hsh(i * 7.7)) % 1, a = hsh(i * 4.1) * TAU + q * 1.5 + Math.sin(t + i) * 0.3, r = (0.3 + hsh(i * 2.3) * 0.9) * 2.6 * X.u * (1 - q * 0.4); return [Math.cos(a) * r + Math.sin(t * 2 + i) * 0.2, q * (X.yT + 4 * X.u), Math.sin(a) * r, Math.sin(q * PI) * (0.6 + 0.4 * Math.sin(t * 14 + i * 5)), (0.08 + 0.12 * hsh(i * 6.1)) * X.u * 2.4 * (1 - q * 0.6)]; } };
+  PT.spiral = { tex: "star", n: 34, f: (i, t, X) => { const q = (t * 0.22 + i / 34) % 1, a = q * TAU * 3 + (i % 2) * PI + t * 1.1, r = (2.4 - q * 0.9) * X.u; return [Math.cos(a) * r, q * (X.yT + 4 * X.u), Math.sin(a) * r, Math.sin(q * PI), (0.2 + 0.25 * hsh(i)) * X.u * 2.2]; } };
+  PT.motes = { tex: "dot", n: 30, f: (i, t, X) => { const a = hsh(i * 3.1) * TAU + t * 0.12 * (i % 2 ? 1 : -1), r = (0.8 + hsh(i * 2.2) * 1.4) * 2.4 * X.u, y = X.yM * 0.5 + 0.4 + hsh(i * 5.7) * (X.yT + 2.6 * X.u) + Math.sin(t * 0.8 + i) * 0.25; return [Math.cos(a) * r, y, Math.sin(a) * r, 0.35 + 0.65 * Math.max(0, Math.sin(t * 1.4 + i * 2.3)), (0.12 + 0.18 * hsh(i * 8)) * X.u * 2.2]; } };
+  PT.ash = { tex: "dot", n: 28, f: (i, t, X) => { const q = (t * (0.07 + 0.06 * hsh(i * 3)) + hsh(i * 7.7)) % 1, a = hsh(i * 4.1) * TAU, r = (0.3 + hsh(i * 2.3) * 1.2) * 3.2 * X.u; return [Math.cos(a) * r + Math.sin(t * 0.9 + i) * 0.4, (1 - q) * (X.yT + 5 * X.u), Math.sin(a) * r, Math.sin(q * PI) * 0.8, (0.2 + 0.25 * hsh(i * 6.1)) * X.u * 2.4]; } };
+  PT.spark = { tex: "star", n: 36, f: (i, t, X) => { const grp = i % 4, ph = (t * 0.9 + grp / 4) % 1, a = hsh(i * 2.9) * TAU, sp = (1.2 + hsh(i * 7) * 2.4) * X.u; return [Math.cos(a) * ph * sp, X.yM + ph * (1 - ph) * 3.2 * X.u * hsh(i * 3.3) + 0.2, Math.sin(a) * ph * sp, (1 - ph) * (1 - ph), (0.14 + 0.22 * hsh(i * 3)) * X.u * 2.2]; } };
+
+  /* ================= peningkatan resep: arketipe elemen ================= */
+  const pick = (v, a) => a[v % a.length];
+  const ARCH = {
+    fire: { b: (a, c) => [["pillar", { col: a, col2: c, h: 13, r: 1.15, taper: 1 }], ["shock", { col: a, col2: c, n: 3 }]], o: (a, c) => [["meteors", { col: a, col2: c, n: 3 }], ["serpent", { col: a, col2: c, r: 2.6, h: 3.8 }], ["risers", { col: a, kind: "flame", n: 4, h: 5 }]], p: (a, c) => [["ember", [a, c, 0xffffff], 54]] },
+    ice: { b: (a, c) => [["shell", { col: a, col2: c, r: 2.0 }], ["shock", { col: a, col2: 0xffffff, n: 2 }]], o: (a, c) => [["comets", { col: a, col2: 0xffffff, n: 5 }], ["meteors", { col: a, col2: 0xffffff, n: 3 }], ["risers", { col: a, kind: "frost", n: 4, h: 5 }]], p: (a, c) => [["spiral", [a, 0xffffff], 34], ["motes", [0xffffff, a], 26]] },
+    volt: { b: (a, c) => [["arcs", { col: a, n: 4, r: 2 }], ["shock", { col: a, col2: 0xffffff, n: 3, per: 1.8 }]], o: (a, c) => [["comets", { col: a, col2: 0xffffff, n: 5, spd: 1.4 }], ["pillar", { col: a, col2: 0xffffff, h: 18, r: 0.55 }], ["meteors", { col: a, col2: 0xffffff, n: 4, per: 1.5 }]], p: (a, c) => [["spark", [a, 0xffffff], 36]] },
+    nature: { b: (a, c) => [["serpent", { col: a, col2: c, r: 2.6, h: 3.8 }], ["risers", { col: a, kind: "leaf", n: 4, h: 5 }]], o: (a, c) => [["pillar", { col: a, col2: c, h: 9, r: 1.2, taper: 1 }], ["comets", { col: a, col2: c, n: 5 }], ["shock", { col: a, col2: c, n: 2 }]], p: (a, c) => [["motes", [a, c, 0xffffff], 34]] },
+    void: { b: (a, c) => [["blackhole", { col: a, col2: c, r: 0.95, y: 5.2 }], ["runes", { col: a, n: 9 }]], o: (a, c) => [["serpent", { col: a, col2: c, r: 2.7, h: 4.4 }], ["shock", { col: a, col2: c, n: 3 }], ["arcs", { col: a, n: 3, r: 2.1 }]], p: (a, c) => [["ash", [a, 0x101018], 30, { normal: true }], ["spiral", [a, c], 26]] },
+    holy: { b: (a, c) => [["pillar", { col: a, col2: 0xffffff, h: 20, r: 0.7 }], ["risers", { col: a, kind: "celestial", n: 4, h: 5 }]], o: (a, c) => [["WINGS", { kind: "angel", span: 5, col: a, col2: c }], ["runes", { col: a, n: 10 }], ["comets", { col: a, col2: 0xffffff, n: 5 }]], p: (a, c) => [["motes", [a, 0xffffff], 34], ["spiral", [a, 0xffffff], 22]] },
+    gem: { b: (a, c) => [["shell", { col: a, col2: c, r: 1.9 }], ["comets", { col: a, col2: c, n: 5 }]], o: (a, c) => [["risers", { col: a, kind: "crystal", n: 4, h: 5 }], ["shock", { col: a, col2: c, n: 3 }], ["slashes", { col: a, n: 3 }]], p: (a, c) => [["spiral", [a, c, 0xffffff], 34]] },
+    metal: { b: (a, c) => [["slashes", { col: a, n: 3 }], ["risers", { col: a, kind: "gear", n: 3, h: 4 }]], o: (a, c) => [["arcs", { col: a, n: 3, r: 2.2 }], ["shell", { col: a, col2: c, r: 2.0 }], ["comets", { col: a, col2: c, n: 5 }]], p: (a, c) => [["spark", [a, c, 0xffffff], 32]] },
+  };
+  const ARCH_OF = {};
+  const reg = (k, names) => names.split(" ").forEach((n) => (ARCH_OF[n] = k));
+  reg("fire", "Rustfang Solar Magma Ember Blaze Netherlord Apex Sandstorm");
+  reg("ice", "Cryo Glacier Tundra Frostbite Cobalt");
+  reg("volt", "Voltra Plasma Neon Thunder Copperline");
+  reg("nature", "Verdant Mossback Jade Toxin Venom Hydra Coral");
+  reg("void", "Obsidian Onyx Void Phantom Wraith Midnight Nebula Crimson");
+  reg("holy", "Aurum Ivory Zenith Pharaoh Rosegold Citrine");
+  reg("gem", "Amethyst Ruby Sapphire Emerald Quartz");
+  reg("metal", "Scrapper Steelweave Titan Omega");
+  const archByHue = (hex) => {
+    const hsl = {}; C3(hex).getHSL(hsl); const h = hsl.h;
+    if (hsl.s < 0.18) return hsl.l > 0.5 ? "holy" : "metal";
+    if (h < 0.05 || h > 0.95) return "fire"; if (h < 0.13) return "fire"; if (h < 0.2) return "holy"; if (h < 0.45) return "nature"; if (h < 0.7) return "ice"; if (h < 0.85) return "void"; return "gem";
+  };
+  const strHash = (s) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i) * (i + 1)) % 9973; return h; };
+
+  /* peningkatan khusus 11 skin utama */
+  const HERO = {
+    Celestial: { m: [["runes", { col: 0xffe39a, n: 10 }], ["risers", { col: 0xffd870, kind: "celestial", n: 4, h: 5 }], ["comets", { col: 0xffe39a, col2: 0xffffff, n: 5, r: 3.0 }], ["shock", { col: 0xffc83a, col2: 0xfff2c0, n: 3 }]], p: [["spiral", [0xffe39a, 0xffffff], 30]] },
+    Lotus: { m: [["pillar", { col: 0xff4fc8, col2: 0xffd0f4, h: 9, r: 1.0, taper: 1 }], ["risers", { col: 0xff7ad8, kind: "petal", n: 4, h: 4 }], ["serpent", { col: 0xff7ad8, col2: 0xffd0f4, r: 2.6, h: 3.4 }], ["shock", { col: 0xff7ad8, col2: 0xffd0f4, n: 2 }]], p: [["motes", [0xffd0f4, 0xff7ad8], 30]] },
+    Eclipse: { m: [["pillar", { col: 0xff4a10, col2: 0xffb040, h: 14, r: 1.3, taper: 1 }], ["meteors", { col: 0xff5a10, col2: 0xffd080, n: 4 }], ["shock", { col: 0xff5a10, col2: 0xffd080, n: 3 }], ["arcs", { col: 0xffb040, n: 2, r: 2.2 }]], p: [["ember", [0xff7a20, 0xffd080, 0xffffff], 50]] },
+    Unbound: { m: [["shell", { col: 0xcfe0ff, col2: 0xffffff, r: 2.1 }], ["arcs", { col: 0xcfe0ff, n: 3 }], ["comets", { col: 0xffffff, col2: 0xcfe0ff, n: 5 }], ["shock", { col: 0xffffff, col2: 0xcfe0ff, n: 3 }]], p: [["spark", [0xffffff, 0xcfe0ff], 30]] },
+    Chronos: { m: [["risers", { col: 0xb46aff, kind: "clock", n: 3, h: 5 }], ["runes", { col: 0xffd070, n: 9 }], ["serpent", { col: 0xb46aff, col2: 0xffd070, r: 2.9, h: 4.2 }], ["shock", { col: 0xffd070, col2: 0xb46aff, n: 3 }]], p: [["spiral", [0xffd070, 0xb46aff], 30]] },
+    Unwritten: { m: [["serpent", { col: 0xffffff, col2: 0x9aa0b0, r: 2.5, h: 4, n: 2 }], ["runes", { col: 0xffffff, n: 10 }], ["shock", { col: 0xffffff, col2: 0x9aa0b0, n: 2 }], ["blackhole", { col: 0xffffff, col2: 0x9aa0b0, r: 0.9, y: 5.4 }]], p: [["ash", [0x101018, 0x20202a], 26, { normal: true }]] },
+    Jester: { m: [["comets", { col: 0xffcf3d, col2: 0xb870ff, n: 6 }], ["risers", { col: 0xa05aff, kind: "suit", n: 3, h: 4 }], ["shock", { col: 0xff5a9a, col2: 0x3ad8d0, n: 3 }], ["arcs", { col: 0x3ad8d0, n: 2 }]], p: [["spark", [0xffcf3d, 0xb870ff, 0x3ad8d0, 0xff5a9a], 30]] },
+    Joker: { m: [["arcs", { col: 0x7dff3a, n: 4, r: 2 }], ["serpent", { col: 0x7dff3a, col2: 0xb060ff, r: 2.6, h: 4 }], ["pillar", { col: 0x7dff3a, col2: 0xb060ff, h: 11, r: 1.2, taper: 1 }], ["shock", { col: 0x7dff3a, col2: 0xb060ff, n: 3 }]], p: [["spark", [0x7dff3a, 0xb060ff], 30]] },
+    Badut: { m: [["comets", { col: 0xff3a5a, col2: 0xffe23a, n: 6 }], ["risers", { col: 0xffe23a, kind: "circus", n: 3, h: 4 }], ["shock", { col: 0xff3a5a, col2: 0x3ad0ff, n: 3 }], ["meteors", { col: 0xffe23a, col2: 0xff3a5a, n: 3 }]], p: [["spark", [0xff3a5a, 0xffe23a, 0x3ad0ff, 0x7aff5a], 34]] },
+    Valkyrie: { m: [["slashes", { col: 0x7ad8ff, n: 3 }], ["pillar", { col: 0x7ad8ff, col2: 0xffe6a0, h: 20, r: 0.6 }], ["meteors", { col: 0xffe6a0, col2: 0xffffff, n: 4 }], ["risers", { col: 0xffd870, kind: "celestial", n: 3, h: 5 }], ["shock", { col: 0x7ad8ff, col2: 0xffe6a0, n: 3 }]], p: [["spiral", [0xffffff, 0xffe6a0, 0x7ad8ff], 30]] },
+    Reaper: { m: [["serpent", { col: 0x55ffb0, col2: 0xb8ffe0, r: 2.6, h: 4.6 }], ["slashes", { col: 0x55ffb0, n: 2, r: 2.8 }], ["shock", { col: 0x55ffb0, col2: 0xb8ffe0, n: 3 }], ["blackhole", { col: 0x55ffb0, col2: 0xb8ffe0, r: 0.9, y: 5.4 }]], p: [["ash", [0x55ffb0, 0x0a1a14], 26, { normal: true }]] },
+    Tempest: { m: [["arcs", { col: 0x9fe8ff, n: 5, r: 2.6, rate: 4.4 }], ["meteors", { col: 0x9fe8ff, col2: 0xffffff, n: 4 }], ["shell", { col: 0x9fe8ff, col2: 0xffffff, r: 2.3, op: 0.55 }], ["shock", { col: 0x9fe8ff, col2: 0xffffff, n: 3 }]], p: [["spark", [0x9fe8ff, 0xffffff], 34]] },
+  };
+  const HEAVY = { shell: 1, blackhole: 1, meteors: 1, serpent: 1 };
+
+  function elevate(rec, name, lite) {
+    if (rec.__e) return rec;
+    rec.__e = 1;
+    rec.m = (rec.m || []).map(([n, pr]) => (n === "wings" ? ["wingsX", pr] : [n, pr]));
+    rec.p = rec.p || [];
+    const hero = HERO[name];
+    if (hero) { rec.m = rec.m.concat(lite ? hero.m.filter(([n]) => !HEAVY[n]) : hero.m); rec.p = rec.p.concat(hero.p || []); return rec; }
+    const a = rec.g ? rec.g.col : 0xffffff, c = rec.g && rec.g.col2 != null ? rec.g.col2 : 0xffffff, ar = ARCH[ARCH_OF[name] || archByHue(a)], v = Math.floor(hsh(strHash(name || "x")) * 3) % 3;
+    const hasWings = rec.m.some(([n]) => n === "wingsX");
+    let base = ar.b(a, c), opt = pick(v, ar.o(a, c));
+    if (opt[0] === "WINGS") opt = hasWings ? ["runes", { col: a, n: 10 }] : ["wingsX", opt[1]];
+    if (lite) base = base.filter(([n]) => !HEAVY[n]);
+    rec.m = rec.m.concat(base, lite ? [] : [opt]);
+    rec.p = rec.p.concat(ar.p(a, c));
+    return rec;
+  }
+
+  /* skin yang belum punya resep otomatis dibuatkan dari warna dasarnya */
+  const attach0 = AR.attach;
+  AR.attach = function (g, s, plan, o) {
+    try {
+      const nm = s && s.n; let rec = R[nm];
+      if (!rec) { const a = C3(s.g).getHex(), b = C3(s.c).getHex(); rec = R[nm] = { g: { kind: "celestial", col: a, col2: b, kind2: "rune" }, m: [["halo", { col: a }]], p: [["sparkle", [a, 0xffffff], 34]] }; }
+      elevate(rec, nm, Q() < 0.6);
+    } catch (e) { console.error("aura elevate", e); }
+    return attach0.apply(this, arguments);
+  };
+  AR.elevate = elevate;
 })();
 /* ---------- bagian 5: kit badan (zirah + hiasan khas) dan mekar aura saat bangkit ---------- */
 (function () {
@@ -779,7 +1136,6 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     }
     /* punggung bergerigi di atas badan */
     for (let k = 0; k < 5; k++) { const z = -bd * 0.45 + k * bd * 0.28, h = bh * (0.55 - Math.abs(k - 2) * 0.1); B.tr.push(sp([0, Y + bh * 0.82, z], [0, 1, 0.45], h, bw * 0.12)); }
-    /* mahkota kecil di dahi */
     for (const x of [-1, 0, 1]) B.gl.push(sp([x * H * 0.28, Y + 0.04 + H * 0.78, hz - H * 0.1], [x * 0.35, 1, -0.55], H * (x ? 0.6 : 0.8), H * 0.09));
     return { body: B, abd: A };
   }
@@ -788,7 +1144,6 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
   KIT.Jester = (o) => {
     const { bw, bh, bd, H, Y, hz } = o, B = { sh: [], tr: [], gl: [], dk: [], hd: [] };
     const y0 = Y + 0.04 + H * 0.82;
-    /* topi jester bercabang tiga dengan lonceng */
     const prongs = [[-1, 0.35], [0, 0.15], [1, 0.35]];
     for (const [x, sw] of prongs) {
       const L = H * (x ? 1.7 : 2.1);
@@ -797,32 +1152,24 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
       const dx = x * 0.85, dy = 1.0, dz = 0.55 + sw, ln = Math.hypot(dx, dy, dz);
       B.gl.push([U.S, x * H * 0.25 + (dx / ln) * L, y0 + (dy / ln) * L, hz + H * 0.05 + (dz / ln) * L, H * 0.2, H * 0.2, H * 0.2]);
     }
-    /* kerah segitiga harlequin */
     for (let k = 0; k < 9; k++) { const a = (k / 9) * PI * 2; B[k % 2 ? "tr" : "sh"].push([U.O, Math.cos(a) * H * 0.95, Y + 0.04 - H * 0.2, hz + H * 0.7 + Math.sin(a) * H * 0.95, H * 0.2, H * 0.32, H * 0.2, 0, a, 0]); }
     return { body: B };
   };
   KIT.Joker = (o) => {
     const { bw, bh, bd, H, Y, hz } = o, B = { sh: [], tr: [], gl: [], dk: [], hd: [] };
-    /* rambut hijau runcing menyapu ke belakang */
     for (let k = 0; k < 7; k++) { const x = (k - 3) * H * 0.2; B.gl.push(sp([x, Y + 0.04 + H * 0.8, hz + H * 0.15], [x * 0.9, 1, 0.9 + Math.abs(k - 3) * 0.1], H * (1.5 - Math.abs(k - 3) * 0.12), H * 0.15)); }
-    /* dasi kupu-kupu ungu */
     B.tr.push([U.O, -H * 0.5, Y + 0.04 - H * 0.35, hz + H * 0.95, H * 0.5, H * 0.3, H * 0.2, 0, 0, 0.25]);
     B.tr.push([U.O, H * 0.5, Y + 0.04 - H * 0.35, hz + H * 0.95, H * 0.5, H * 0.3, H * 0.2, 0, 0, -0.25]);
     B.gl.push([U.S, 0, Y + 0.04 - H * 0.35, hz + H * 0.95, H * 0.18, H * 0.18, H * 0.18]);
-    /* seringai: gigi putih berderet di moncong */
     for (let k = -3; k <= 3; k++) B.hd.push([U.B, k * H * 0.13, Y + 0.04 - H * 0.28, hz - H * 0.78 + Math.abs(k) * H * 0.03, H * 0.08, H * 0.2, H * 0.06]);
     return { body: B };
   };
   KIT.Badut = (o) => {
     const { bw, bh, bd, H, Y, hz } = o, B = { sh: [], tr: [], gl: [], dk: [], hd: [] }, A = { sh: [], tr: [], gl: [], dk: [] };
-    /* hidung merah besar */
     B.sh.push([U.S, 0, Y + 0.04, hz - H * 0.95, H * 0.34, H * 0.34, H * 0.34]);
     B.gl.push([U.S, -H * 0.1, Y + 0.04 + H * 0.1, hz - H * 1.18, H * 0.08, H * 0.08, H * 0.08]);
-    /* rambut keriting dua sisi */
     for (const x of [-1, 1]) for (let k = 0; k < 4; k++) B.gl.push([U.S, x * (H * 0.95 + k * H * 0.12), Y + 0.04 + H * 0.4 + k * H * 0.22, hz + H * 0.2, H * 0.36, H * 0.36, H * 0.36]);
-    /* kerah rumbai */
     for (let k = 0; k < 12; k++) { const a = (k / 12) * PI * 2; B.tr.push([U.S, Math.cos(a) * H * 1.0, Y + 0.04 - H * 0.25, hz + H * 0.75 + Math.sin(a) * H * 1.0, H * 0.26, H * 0.26, H * 0.26]); }
-    /* kancing besar di punggung */
     for (let k = 0; k < 3; k++) B.gl.push([U.S, 0, Y + bh * 0.92, -bd * 0.2 + k * bd * 0.4, bw * 0.16, bw * 0.16, bw * 0.16]);
     return { body: B, abd: A };
   };
@@ -865,11 +1212,9 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
   };
   KIT.Reaper = (o) => {
     const { bw, bh, bd, H, Y, hz } = o, B = { sh: [], tr: [], gl: [], dk: [], hd: [] };
-    /* tudung berlapis */
     B.dk.push([U.D, 0, Y + 0.04 - H * 0.2, hz + H * 0.35, H * 1.18, H * 1.3, H * 1.25]);
     B.dk.push(sp([0, Y + 0.04 + H * 0.9, hz + H * 0.6], [0, 0.55, 1], H * 1.4, H * 0.5));
     for (const x of [-1, 1]) B.gl.push([U.S, x * H * 0.32, Y + 0.04 + H * 0.12, hz - H * 0.78, H * 0.12, H * 0.12, H * 0.12]);
-    /* tulang rusuk di sisi badan */
     for (const x of [-1, 1]) for (let k = 0; k < 4; k++) B.tr.push(sp([x * bw * 0.85, Y + bh * 0.55, -bd * 0.5 + k * bd * 0.32], [x * 1, -0.35, 0], bw * 0.85, bw * 0.07));
     return { body: B };
   };
@@ -896,7 +1241,6 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     return r;
   };
 
-  /* aura mekar dari kecil saat robot benar-benar bangkit (lobi / hidup kembali), bukan saat keluar portal */
   AR.bloom = function (X, d) { X.bloomT = AR.nowS(); X.bloomD = d || 2.2; };
   const wrapRise = (n) => {
     const f0 = window[n];
@@ -909,7 +1253,6 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
   };
   wrapRise("arLobby"); wrapRise("arDeath");
 })();
-/* ---------- bagian 4: muat ulang robot yang sudah terlanjur dibuat ---------- */
 (function () {
   try { if (window.ARA && typeof setSkin === "function" && typeof S !== "undefined" && P && P.g) setSkin(S.eq); } catch (e) { console.error("aura reload", e); }
 })();
