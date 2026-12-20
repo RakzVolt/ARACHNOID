@@ -19,17 +19,21 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use subtle::ConstantTimeEq;
 use vercel_runtime::{Request, Response, ResponseBody};
 
-/// Ganti nama: satu perintah atomik (indeks unik nick_lower menolak nama yang sudah dipakai).
-/// Peringkat memakai uid, jadi tidak ada baris dengan nama lama yang tertinggal.
+/// Ganti nama: nama baru dipesan dulu, lalu nama lama dihapus dari indeks. Peringkat memakai uid,
+/// jadi tidak ada baris dengan nama lama yang tertinggal.
 pub async fn r_rename(c: &Ctx) -> Result<Out, Fail> {
     let uid = auth(c).await?;
     let b = c.json()?;
     let nick = valid_nick(s_of(&b, "nick")).or_else(|e| fail(400, e))?;
     hit(&format!("rl:rn:{uid}"), 8, 86400).await?;
-    match rpc("ar_user_rename", json!({ "p_uid": &uid, "p_nick": &nick, "p_nick_lower": nick.to_lowercase() })).await?.as_str() {
-        Some("ok") => {}
-        Some("nick") => return fail(409, "Nama sudah dipakai pemain lain."),
-        _ => return fail(404, "Akun tidak ditemukan."),
+    let old = user_get(&uid, &["nick"]).await?.first().cloned().flatten().unwrap_or_default();
+    let (ol, nl) = (old.to_lowercase(), nick.to_lowercase());
+    if ol != nl && rd(json!(["SET", format!("nick:{nl}"), &uid, "NX"])).await?.is_null() {
+        return fail(409, "Nama sudah dipakai pemain lain.");
+    }
+    rd(json!(["HSET", format!("u:{uid}"), "nick", &nick])).await?;
+    if ol != nl {
+        rd(json!(["DEL", format!("nick:{ol}")])).await?;
     }
     ok(json!({ "ok": true, "nick": nick }))
 }
@@ -60,7 +64,7 @@ pub async fn r_photo(c: &Ctx) -> Result<Out, Fail> {
         return fail(502, "Balasan layanan foto tidak dikenali.");
     }
     let old = user_get(&uid, &["photo_del"]).await?.first().cloned().flatten();
-    rpc("ar_set_photo", json!({ "p_uid": &uid, "p_photo": url, "p_del": del })).await?;
+    rd(json!(["HSET", format!("u:{uid}"), "photo", url, "photo_del", del])).await?;
     if let Some(o) = old.filter(|o| o.starts_with("https://ibb.co/")) {
         let _ = http().get(o).send().await; // hapus foto lama (upaya terbaik)
     }
@@ -84,7 +88,9 @@ pub async fn r_save(c: &Ctx) -> Result<Out, Fail> {
         return fail(413, "Data simpanan terlalu besar.");
     }
     let ts = now_ms();
-    rpc("ar_set_save", json!({ "p_uid": &uid, "p_save": s, "p_ts": ts })).await?;
+    // skin yang sedang dipakai ikut disimpan agar efek nama terlihat di peringkat dan obrolan
+    let eq = d.get("eq").and_then(|v| v.as_i64()).unwrap_or(0);
+    rd(json!(["HSET", format!("u:{uid}"), "save", s, "save_ts", ts, "sk", eq])).await?;
     ok(json!({ "ok": true, "ts": ts }))
 }
 
@@ -116,8 +122,8 @@ pub async fn r_change_pw(c: &Ctx) -> Result<Out, Fail> {
         }
     }
     check_password(new, r[1].as_deref().unwrap_or(""), r[2].as_deref().unwrap_or("")).or_else(|e| fail(400, e))?;
-    set_pw(&uid, &hash_pw(new)?).await?;
-    rl_clear(&kf).await?;
+    rd(json!(["HSET", format!("u:{uid}"), "pw", hash_pw(new)?])).await?;
+    rd(json!(["DEL", kf])).await?;
     sessions_kill(&uid).await?;
     let ck = session_new(&uid).await?;
     Ok(Out { body: json!({ "ok": true }), cookie: Some(ck) })

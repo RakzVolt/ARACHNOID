@@ -70,9 +70,11 @@ pub async fn skins(uids: &[String]) -> Result<HashMap<String, i64>, Fail> {
     if uids.is_empty() {
         return Ok(m);
     }
-    let r = rdp(uids.iter().map(|u| json!(["HGET", format!("u:{u}"), "sk"])).collect()).await?;
+    // kv_exec hanya mendukung HMGET (bukan HGET); balasannya larik berisi satu nilai
+    let r = rdp(uids.iter().map(|u| json!(["HMGET", format!("u:{u}"), "sk"])).collect()).await?;
     for (u, v) in uids.iter().zip(r) {
-        m.insert(u.clone(), vs(&v).and_then(|s| s.parse::<i64>().ok()).unwrap_or(-1));
+        let n = v.as_array().and_then(|a| a.first()).and_then(|x| vs(x)).and_then(|s| s.parse::<i64>().ok()).unwrap_or(-1);
+        m.insert(u.clone(), n);
     }
     Ok(m)
 }
