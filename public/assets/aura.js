@@ -261,14 +261,32 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
   const OCT = shareG(new T.OctahedronGeometry(1, 0));
   const ICO = shareG(new T.IcosahedronGeometry(1, 0));
   const BOX = shareG(new T.BoxGeometry(1, 1, 1));
-  const CONE = shareG(new T.ConeGeometry(1, 1, 6));
-  const CONE4 = shareG(new T.ConeGeometry(1, 1, 4));
   const CYL = shareG(new T.CylinderGeometry(1, 1, 1, 12));
   const CYLO = shareG(new T.CylinderGeometry(1, 1, 1, 24, 1, true));
   const TOR = shareG(new T.TorusGeometry(1, 0.06, 8, 48));
   const PLN_UP = shareG(new T.PlaneGeometry(1, 1).translate(0, 0.5, 0));
   const PLN_R = shareG(new T.PlaneGeometry(1, 1).translate(0.5, 0, 0));
-  AR.G = { PLN, CIR, SPH, OCT, ICO, BOX, CONE, CONE4, CYL, CYLO, TOR, PLN_UP, PLN_R };
+  /* geometri pengganti kerucut: jarum cekung, duri melengkung, kristal bersisi, bilah pipih */
+  const lathe = (pts, seg) => new T.LatheGeometry(pts.map(([r, y]) => new T.Vector2(r, y)), seg);
+  const taper = (pw, n) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return [Math.pow(1 - t, pw), t - 0.5]; });
+  const NEEDLE = shareG(lathe(taper(1.9, 8), 6));
+  const THORN = (() => {
+    const g = lathe(taper(2.1, 12), 7), q = g.attributes.position;
+    for (let i = 0; i < q.count; i++) { const t = q.getY(i) + 0.5; q.setX(i, q.getX(i) + 3 * t * t); }
+    g.computeVertexNormals(); return shareG(g);
+  })();
+  const CRYSTAL = (() => {
+    const pos = [], R6 = 6, ring = (y, k) => { const a = (k / R6) * Math.PI * 2 + 0.26, r = 0.86 + 0.14 * Math.abs(Math.sin(k * 12.9)); return [Math.cos(a) * r, y, Math.sin(a) * r]; };
+    const tri = (a, b, c) => pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+    for (let k = 0; k < R6; k++) {
+      const k2 = (k + 1) % R6, b1 = ring(-0.2, k), b2 = ring(-0.2, k2), t1 = ring(0.22, k), t2 = ring(0.22, k2);
+      tri(b1, b2, t2); tri(b1, t2, t1); tri(t1, t2, [0, 0.5, 0.05]); tri(b2, b1, [0, -0.5, -0.04]);
+    }
+    const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); return shareG(g);
+  })();
+  const BLADE = shareG(lathe([[0.55, -0.5], [1, -0.32], [0.82, 0], [0.5, 0.25], [0.2, 0.42], [0, 0.5]], 4));
+  const CONE = CRYSTAL, CONE4 = NEEDLE;
+  AR.G = { PLN, CIR, SPH, OCT, ICO, BOX, CONE, CONE4, NEEDLE, THORN, CRYSTAL, BLADE, CYL, CYLO, TOR, PLN_UP, PLN_R };
 
   const mAdd = (map, col, op) => new T.MeshBasicMaterial({ map, color: col, transparent: true, opacity: op == null ? 1 : op, blending: T.AdditiveBlending, depthWrite: false, side: 2, fog: false });
   const mNrm = (map, col, op) => new T.MeshBasicMaterial({ map, color: col, transparent: true, opacity: op == null ? 1 : op, depthWrite: false, side: 2, fog: false });
@@ -399,8 +417,8 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     const n = X.cl(p.n, 14), R = X.cl(p.r, 3.4) * X.u, L = X.cl(p.len, 2.6) * X.u, ca = X.cl(p.col, X.c.a), arr = [];
     for (let k = 0; k < n; k++) {
       const g = new T.Group(); X.add(g);
-      const core = new T.Mesh(CONE4, mAdd(null, 0xffffff, 0.98)); core.scale.set(0.05 * X.u, L, 0.05 * X.u); core.position.y = L * 0.5; core.frustumCulled = false; g.add(core);
-      const halo = new T.Mesh(CONE4, mAdd(null, ca, 0.45)); halo.scale.set(0.13 * X.u, L * 1.04, 0.13 * X.u); halo.position.y = L * 0.5; halo.frustumCulled = false; g.add(halo);
+      const core = new T.Mesh(NEEDLE, mAdd(null, 0xffffff, 0.98)); core.scale.set(0.05 * X.u, L, 0.05 * X.u); core.position.y = L * 0.5; core.frustumCulled = false; g.add(core);
+      const halo = new T.Mesh(NEEDLE, mAdd(null, ca, 0.45)); halo.scale.set(0.13 * X.u, L * 1.04, 0.13 * X.u); halo.position.y = L * 0.5; halo.frustumCulled = false; g.add(halo);
       const tr = X.pl(PLN_UP, mAdd(AR.tBeam(), ca, 0.5), 0.3 * X.u, L * 1.6, g); tr.position.y = -L * 1.5; tr.rotation.y = 0; X.bb(tr);
       arr.push([g, k, tr]);
     }
@@ -421,7 +439,7 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
       else if (kind == "orb") { m = new T.Mesh(SPH, mAdd(AR.tDot(), c, 0.95)); m.geometry = PLN; m.scale.set(sz * 2.6, sz * 2.6, 1); X.bb(m); }
       else if (kind == "star") { m = new T.Mesh(PLN, mAdd(AR.tStar(), c, 1)); m.scale.set(sz * 3, sz * 3, 1); X.bb(m); }
       else {
-        const geo = kind == "box" ? BOX : kind == "ico" ? ICO : kind == "cone" ? CONE : kind == "coin" ? CYL : OCT;
+        const geo = kind == "box" ? BOX : kind == "ico" ? ICO : kind == "cone" ? CRYSTAL : kind == "coin" ? CYL : OCT;
         m = new T.Mesh(geo, mSol(c, c, 0.7, 0.3, 0.3)); const sc = kind == "gem" ? [0.55, 1.5, 0.55] : kind == "coin" ? [1, 0.18, 1] : [1, 1, 1]; m.scale.set(sz * sc[0], sz * sc[1], sz * sc[2]);
       }
       m.frustumCulled = false; X.add(m); arr.push([m, k]);
@@ -440,7 +458,7 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
   MOTIF.crown = function (X, p) {
     const n = X.cl(p.n, 9), r = X.cl(p.r, 1.1) * X.u, h = X.cl(p.h, 1.1) * X.u, ca = X.cl(p.col, X.c.a), g = new T.Group(); g.position.set(0, X.cl(p.y, X.yT + 0.5 * X.u), X.cl(p.z, -0.3 * X.u)); X.add(g);
     const sp = [];
-    for (let k = 0; k < n; k++) { const m = new T.Mesh(CONE4, mSol(0xffffff, ca, 0.9, 0.6, 0.2)); m.scale.set(0.11 * X.u, h * (0.7 + 0.5 * (k % 2)), 0.11 * X.u); m.frustumCulled = false; const a = (k / n) * TAU; m.position.set(Math.cos(a) * r, h * 0.4, Math.sin(a) * r); m.rotation.set(Math.sin(a) * 0.25, 0, -Math.cos(a) * 0.25); g.add(m); sp.push(m); }
+    for (let k = 0; k < n; k++) { const m = new T.Mesh(THORN, mSol(0xffffff, ca, 0.9, 0.6, 0.2)); m.scale.set(0.13 * X.u, h * (0.8 + 0.5 * (k % 2)), 0.13 * X.u); m.frustumCulled = false; const a = (k / n) * TAU; m.position.set(Math.cos(a) * r, h * 0.45, Math.sin(a) * r); m.rotation.set(Math.sin(a) * 0.2, -a, -Math.cos(a) * 0.2); g.add(m); sp.push(m); }
     const gl = X.pl(PLN, mAdd(AR.tGlow(), ca, 0.6), r * 3.4, r * 3.4, g); gl.rotation.x = -PI / 2; gl.position.y = h * 0.3;
     X.on((t) => { g.rotation.y = t * 0.5; g.position.y = X.cl(p.y, X.yT + 0.5 * X.u) + Math.sin(t * 1.6) * 0.07; gl.material.opacity = 0.5 + Math.sin(t * 3) * 0.15; });
   };
@@ -474,7 +492,7 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     const gl = X.pl(PLN, mAdd(AR.tGlow(), ca, 0.55), r * 4.2, r * 4.2, g); gl.renderOrder = 3;
     const face = X.pl(PLN, mAdd(AR.ringTex("clock"), cg, 0.95), r * 2, r * 2, g); face.renderOrder = 5;
     const sp = new T.Group(); g.add(sp); sp.position.z = 0.02; const spokes = [];
-    for (let k = 0; k < 12; k++) { const gy = new T.Group(); gy.rotation.z = (k / 12) * TAU; sp.add(gy); const ln = r * (k % 3 == 0 ? 2.3 : 1.7); const rod = new T.Mesh(CONE4, mSol(cg, cg, 0.5, 0.8, 0.25)); rod.scale.set(0.05 * X.u, ln * 0.5, 0.05 * X.u); rod.position.y = r * 1.05 + ln * 0.25; rod.frustumCulled = false; gy.add(rod); const gem = new T.Mesh(OCT, mSol(ca, ca, 1.1, 0.2, 0.2)); gem.scale.set(0.1 * X.u, 0.26 * X.u, 0.1 * X.u); gem.position.y = r * 1.05 + ln * 0.5 + 0.1; gem.frustumCulled = false; gy.add(gem); spokes.push(gem); }
+    for (let k = 0; k < 12; k++) { const gy = new T.Group(); gy.rotation.z = (k / 12) * TAU; sp.add(gy); const ln = r * (k % 3 == 0 ? 2.3 : 1.7); const rod = new T.Mesh(NEEDLE, mSol(cg, cg, 0.5, 0.8, 0.25)); rod.scale.set(0.05 * X.u, ln * 0.5, 0.05 * X.u); rod.position.y = r * 1.05 + ln * 0.25; rod.frustumCulled = false; gy.add(rod); const gem = new T.Mesh(OCT, mSol(ca, ca, 1.1, 0.2, 0.2)); gem.scale.set(0.1 * X.u, 0.26 * X.u, 0.1 * X.u); gem.position.y = r * 1.05 + ln * 0.5 + 0.1; gem.frustumCulled = false; gy.add(gem); spokes.push(gem); }
     const hm = new T.Mesh(BOX, mAdd(null, 0xffffff, 1)); hm.scale.set(0.05 * X.u, r * 0.6, 0.02); hm.position.set(0, r * 0.3, 0.05); hm.frustumCulled = false; const hmg = new T.Group(); hmg.add(hm); g.add(hmg);
     const mm = new T.Mesh(BOX, mAdd(null, cg, 1)); mm.scale.set(0.03 * X.u, r * 0.85, 0.02); mm.position.set(0, r * 0.42, 0.06); mm.frustumCulled = false; const mmg = new T.Group(); mmg.add(mm); g.add(mmg);
     X.on((t) => { sp.rotation.z = t * 0.16; face.rotation.z = -t * 0.08; hmg.rotation.z = -t * 0.5; mmg.rotation.z = -t * 2.4; spokes.forEach((s0, k) => { s0.rotation.y = t * 2 + k; }); gl.material.opacity = 0.45 + Math.sin(t * 2) * 0.1; });
@@ -483,7 +501,7 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
   MOTIF.fan = function (X, p) {
     const n = X.cl(p.n, 7), L = X.cl(p.len, 4) * X.u, ca = X.cl(p.col, X.c.a), g = new T.Group(), arr = [];
     g.position.set(0, X.cl(p.y, X.yM + X.o.bh), X.cl(p.z, X.o.bd * 0.5)); X.add(g);
-    for (let k = 0; k < n; k++) { const a = mix(-1.15, 1.15, k / (n - 1)); const gy = new T.Group(); gy.rotation.z = a; g.add(gy); const bl = new T.Mesh(CONE4, mSol(0xeef4ff, ca, 0.6, 0.9, 0.2)); bl.scale.set(0.12 * X.u, L * (1 - Math.abs(a) * 0.18), 0.04 * X.u); bl.position.y = L * 0.5 + 0.5 * X.u; bl.frustumCulled = false; gy.add(bl); const gd = new T.Mesh(BOX, mSol(0xffcf6a, ca, 0.4, 0.9, 0.2)); gd.scale.set(0.4 * X.u, 0.06 * X.u, 0.1 * X.u); gd.position.y = 0.5 * X.u; gd.frustumCulled = false; gy.add(gd); const gl = X.pl(PLN_UP, mAdd(AR.tBeam(), ca, 0.4), 0.5 * X.u, L * 1.1, gy); gl.position.y = 0.5 * X.u; arr.push(gy); }
+    for (let k = 0; k < n; k++) { const a = mix(-1.15, 1.15, k / (n - 1)); const gy = new T.Group(); gy.rotation.z = a; g.add(gy); const bl = new T.Mesh(BLADE, mSol(0xeef4ff, ca, 0.6, 0.9, 0.2)); bl.scale.set(0.12 * X.u, L * (1 - Math.abs(a) * 0.18), 0.04 * X.u); bl.position.y = L * 0.5 + 0.5 * X.u; bl.frustumCulled = false; gy.add(bl); const gd = new T.Mesh(BOX, mSol(0xffcf6a, ca, 0.4, 0.9, 0.2)); gd.scale.set(0.4 * X.u, 0.06 * X.u, 0.1 * X.u); gd.position.y = 0.5 * X.u; gd.frustumCulled = false; gy.add(gd); const gl = X.pl(PLN_UP, mAdd(AR.tBeam(), ca, 0.4), 0.5 * X.u, L * 1.1, gy); gl.position.y = 0.5 * X.u; arr.push(gy); }
     X.on((t) => arr.forEach((gy, k) => { gy.position.z = Math.sin(t * 1.5 + k) * 0.05; gy.scale.setScalar(1 + Math.sin(t * 2 + k * 0.8) * 0.03); }));
   };
 
@@ -516,7 +534,7 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     for (let k = 0; k < n; k++) {
       const g = new T.Group(); X.add(g);
       const b = new T.Mesh(SPH, mSol(cols[k % cols.length], cols[k % cols.length], 0.35, 0.1, 0.25)); b.scale.set(0.5 * X.u, 0.62 * X.u, 0.5 * X.u); b.frustumCulled = false; g.add(b);
-      const kn = new T.Mesh(CONE, mSol(cols[k % cols.length], 0, 0, 0.1, 0.4)); kn.scale.set(0.09 * X.u, 0.14 * X.u, 0.09 * X.u); kn.rotation.x = PI; kn.position.y = -0.64 * X.u; kn.frustumCulled = false; g.add(kn);
+      const kn = new T.Mesh(SPH, mSol(cols[k % cols.length], 0, 0, 0.1, 0.4)); kn.scale.set(0.09 * X.u, 0.09 * X.u, 0.09 * X.u); kn.position.y = -0.64 * X.u; kn.frustumCulled = false; g.add(kn);
       const hl = X.pl(PLN, mAdd(AR.tDot(), 0xffffff, 0.8), 0.18 * X.u, 0.18 * X.u, g); hl.position.set(-0.17 * X.u, 0.2 * X.u, 0.44 * X.u);
       const rb = mkRibbon(8, mNrm(AR.tHash(), 0xf4f4f4, 0.95), 5); X.add(rb);
       arr.push([g, k, rb]);
@@ -565,7 +583,13 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
 
   MOTIF.crystals = function (X, p) {
     const n = X.cl(p.n, 8), R = X.cl(p.r, 3.2) * X.u, ca = X.cl(p.col, X.c.a), arr = [];
-    for (let k = 0; k < n; k++) { const g = new T.Group(); X.add(g); const h = (0.9 + hsh(k * 7.3) * 1.5) * X.u; const m = new T.Mesh(CONE, mSol(lerpC(ca, 0xffffff, 0.25 * (k % 3)), ca, 0.8, 0.2, 0.15)); m.scale.set(0.3 * X.u, h, 0.3 * X.u); m.position.y = h / 2; m.frustumCulled = false; g.add(m); const m2 = new T.Mesh(CONE, mSol(0xffffff, ca, 0.5, 0.2, 0.15)); m2.scale.set(0.3 * X.u, h * 0.5, 0.3 * X.u); m2.rotation.x = PI; m2.position.y = -h * 0.2; m2.frustumCulled = false; g.add(m2); const a = (k / n) * TAU + hsh(k) * 0.3; g.position.set(Math.cos(a) * R, 0, Math.sin(a) * R); g.rotation.set(Math.sin(a) * 0.35, 0, -Math.cos(a) * 0.35); arr.push([g, m, k]); }
+    for (let k = 0; k < n; k++) {
+      const g = new T.Group(); X.add(g); const h = (0.9 + hsh(k * 7.3) * 1.5) * X.u, a = (k / n) * TAU + hsh(k) * 0.3;
+      const mk = (sc, hh, ox, tz, c) => { const m = new T.Mesh(CRYSTAL, mSol(c, ca, 0.8, 0.2, 0.15)); m.scale.set(sc * X.u, hh, sc * X.u); m.position.set(ox, hh * 0.42, 0); m.rotation.z = tz; m.frustumCulled = false; g.add(m); return m; };
+      const m = mk(0.3, h, 0, 0, lerpC(ca, 0xffffff, 0.25 * (k % 3)));
+      mk(0.18, h * 0.55, 0.28 * X.u, -0.42, lerpC(ca, 0xffffff, 0.4)); mk(0.15, h * 0.4, -0.26 * X.u, 0.5, ca);
+      g.position.set(Math.cos(a) * R, 0, Math.sin(a) * R); g.rotation.set(Math.sin(a) * 0.35, a, -Math.cos(a) * 0.35); arr.push([g, m, k]);
+    }
     X.on((t) => arr.forEach(([g, m, k]) => { m.material.emissiveIntensity = 0.55 + 0.4 * Math.sin(t * 2 + k * 1.3); }));
   };
 
@@ -1081,6 +1105,147 @@ void main(){
     Tempest: { m: [["arcs", { col: 0x9fe8ff, n: 5, r: 2.6, rate: 4.4 }], ["meteors", { col: 0x9fe8ff, col2: 0xffffff, n: 4 }], ["shell", { col: 0x9fe8ff, col2: 0xffffff, r: 2.3, op: 0.55 }], ["shock", { col: 0x9fe8ff, col2: 0xffffff, n: 3 }]], p: [["spark", [0x9fe8ff, 0xffffff], 34]] },
   };
   const HEAVY = { shell: 1, blackhole: 1, meteors: 1, serpent: 1 };
+
+  /* ================= motif baru: ciri khas per skin (menggantikan resep yang terlalu mirip) ================= */
+  const mSol = AR.mSol, lerpC = AR.lerpC;
+  const bbPl = (X, geo, mat, sx, sy, par) => { const m = X.pl(geo, mat, sx, sy, par); X.bb(m); return m; };
+  const RS = (g, m, p) => ({ g, m, p });
+  const GK = (kind, col, col2, kind2) => ({ kind, col, col2, kind2 });
+
+  /* pusaran api berputar naik (Blaze) */
+  MOTIF.tornado = function (X, p) {
+    const n = cnt(X.cl(p.n, 24), 10), H = X.cl(p.h, 7.5) * X.u, R0 = X.cl(p.r, 2.3) * X.u, ca = X.cl(p.col, X.c.a), cb = X.cl(p.col2, 0xffffff), arr = [];
+    for (let k = 0; k < n; k++) { const f = bbPl(X, G.PLN_UP, mAdd(AR.tFlame(), k % 3 ? ca : cb, 0.8), 1, 1, X.root); f.renderOrder = 6; arr.push(f); }
+    X.on((t) => arr.forEach((f, k) => {
+      const q = (k / n + t * 0.18) % 1, a = q * TAU * 3 + t * 2.4 + (k % 2) * PI, r = R0 * (1 - q * 0.55) * (0.88 + 0.12 * Math.sin(t * 3 + k)), s2 = (1 - q * 0.6) * X.u * (1.2 + 0.4 * Math.sin(t * 7 + k));
+      f.position.set(Math.cos(a) * r, q * H, Math.sin(a) * r); f.scale.set(s2 * 0.9, s2 * 1.6, 1); f.material.opacity = 0.85 * Math.sin(q * PI);
+    }));
+  };
+  /* cakram sinar matahari di belakang badan */
+  MOTIF.rays = function (X, p) {
+    const r = X.cl(p.r, 4.2) * X.u, ca = X.cl(p.col, X.c.a), y = X.cl(p.y, X.yM + X.o.bh * 1.1);
+    const a = bbPl(X, G.PLN, mAdd(AR.tRays(X.cl(p.n, 14)), ca, 0.8), r * 2, r * 2, X.root), b = bbPl(X, G.PLN, mAdd(AR.tGlow(), 0xffffff, 0.5), r * 1.1, r * 1.1, X.root);
+    a.position.set(0, y, -0.5 * X.u); b.position.set(0, y, -0.45 * X.u); a.renderOrder = 2; b.renderOrder = 3;
+    X.on((t) => { a.rotation.z = t * 0.25 * X.cl(p.spin, 1); a.material.opacity = 0.65 + Math.sin(t * 2.3) * 0.15; b.material.opacity = 0.4 + Math.sin(t * 3.1) * 0.15; });
+  };
+  /* sepasang tanduk iblis melengkung dengan ujung menyala (Netherlord) */
+  MOTIF.horns = function (X, p) {
+    const w = X.cl(p.w, 0.36) * X.u, h = X.cl(p.h, 2.3) * X.u, ca = X.cl(p.col, X.c.a), ticks = [];
+    for (const sd of [-1, 1]) {
+      const g = new T.Group(); g.position.set(sd * 0.55 * X.u, X.yT + 0.15 * X.u, 0.1 * X.u); g.rotation.z = -sd * 0.28; X.add(g);
+      const m = new T.Mesh(G.THORN, mSol(0x1a0508, ca, 0.28, 0.7, 0.3)); m.scale.set(sd * w, h, w); m.position.y = h / 2; m.frustumCulled = false; g.add(m);
+      const ring = new T.Mesh(G.TOR, mSol(0x3a0a10, ca, 0.6, 0.6, 0.3)); ring.scale.set(w * 1.5, w * 1.5, w * 1.5); ring.rotation.x = PI / 2; ring.position.y = h * 0.12; g.add(ring);
+      const tip = X.pl(G.PLN, mAdd(AR.tGlow(), ca, 0.9), w * 6, w * 6, g); X.bb(tip); tip.position.set(sd * 3 * w, h, 0); ticks.push(tip);
+    }
+    X.on((t) => ticks.forEach((m, k) => { m.material.opacity = 0.65 + 0.3 * Math.sin(t * 4 + k * 2); }));
+  };
+  /* api hitam berinti merah */
+  MOTIF.darkflames = function (X, p) {
+    const n = cnt(X.cl(p.n, 12), 6), R0 = X.cl(p.r, 3.1) * X.u, h = X.cl(p.h, 2.8) * X.u, ca = X.cl(p.col, 0xff2a10), cd = X.cl(p.dark, 0x12000a), arr = [];
+    for (let k = 0; k < n; k++) { const d = bbPl(X, G.PLN_UP, mNrm(AR.tFlame(), cd, 0.92), 1, 1, X.root), f = bbPl(X, G.PLN_UP, mAdd(AR.tFlame(), ca, 0.9), 1, 1, X.root); d.renderOrder = 5; f.renderOrder = 6; arr.push([d, f, k]); }
+    X.on((t) => arr.forEach(([d, f, k]) => {
+      const a = (k / n) * TAU - t * 0.3, q = 0.75 + Math.sin(t * 5 + k * 2.1) * 0.25, hh = h * (0.8 + 0.5 * hsh(k)) * q, x = Math.cos(a) * R0, z = Math.sin(a) * R0;
+      d.position.set(x, 0.1, z); f.position.set(x, 0.1, z); d.scale.set(h * 0.62 * q, hh * 1.1, 1); f.scale.set(h * 0.34 * q, hh * 0.78, 1);
+    }));
+  };
+  /* retakan lava di tanah */
+  MOTIF.cracks = function (X, p) {
+    const r = X.cl(p.r, 4.2) * X.u, ca = X.cl(p.col, X.c.a), g = new T.Group(); g.position.y = 0.09; X.add(g);
+    const a = X.pl(G.PLN, mAdd(AR.tCrack(), ca, 0.9), r * 2, r * 2, g), b = X.pl(G.PLN, mAdd(AR.tCrack(), 0xffd070, 0.5), r * 1.3, r * 1.3, g);
+    a.rotation.x = b.rotation.x = -PI / 2; b.rotation.z = 1.1; a.renderOrder = 2; b.renderOrder = 3;
+    X.on((t) => { a.material.opacity = 0.7 + Math.sin(t * 2.4) * 0.25; b.material.opacity = 0.35 + Math.sin(t * 3.7 + 1) * 0.2; });
+  };
+  /* kawanan kelelawar mengitari badan */
+  const tBat = () => tex("bat2", 128, 64, (x) => {
+    x.fillStyle = "#fff"; x.beginPath(); x.moveTo(64, 20); x.quadraticCurveTo(84, 6, 120, 14); x.quadraticCurveTo(108, 26, 112, 40); x.quadraticCurveTo(96, 34, 90, 46); x.quadraticCurveTo(78, 36, 64, 52); x.quadraticCurveTo(50, 36, 38, 46); x.quadraticCurveTo(32, 34, 16, 40); x.quadraticCurveTo(20, 26, 8, 14); x.quadraticCurveTo(44, 6, 64, 20); x.fill();
+    x.beginPath(); x.moveTo(58, 22); x.lineTo(54, 8); x.lineTo(64, 16); x.lineTo(74, 8); x.lineTo(70, 22); x.fill();
+  });
+  MOTIF.bats = function (X, p) {
+    const n = cnt(X.cl(p.n, 8), 4), R0 = X.cl(p.r, 3) * X.u, ca = X.cl(p.col, X.c.a), arr = [];
+    for (let k = 0; k < n; k++) { const m = bbPl(X, G.PLN, mAdd(tBat(), ca, 0.9), 1, 1, X.root); m.renderOrder = 6; arr.push(m); }
+    X.on((t) => arr.forEach((m, k) => {
+      const a = (k / n) * TAU + t * (0.5 + 0.15 * (k % 3)) * (k % 2 ? 1 : -1), r = R0 * (0.7 + 0.4 * hsh(k * 3.1)), fl = Math.sin(t * 11 + k * 1.7), s2 = X.u * 0.95;
+      m.position.set(Math.cos(a) * r, X.yM + (1 + 2.6 * hsh(k * 5.3)) * X.u + Math.sin(t * 1.4 + k) * 0.4, Math.sin(a) * r); m.scale.set(s2 * (1.6 + 0.5 * fl), s2 * (0.9 - 0.2 * fl), 1);
+    }));
+  };
+  /* kain tipis melayang dari bahu (Phantom) */
+  MOTIF.veil = function (X, p) {
+    const n = cnt(X.cl(p.n, 4), 2), L = X.cl(p.len, 4.2) * X.u, ca = X.cl(p.col, X.c.a), SEG = 14, arr = [];
+    for (let k = 0; k < n; k++) { const rb = mkRibbon(SEG, mAdd(AR.tTrail(), ca, 0.55), 4); X.add(rb); arr.push({ rb, k, pts: Array.from({ length: SEG + 1 }, () => [0, 0, 0]) }); }
+    const wf = (q) => X.u * 1.5 * (0.25 + Math.sin(q * PI) * 0.75);
+    X.on((t, cam) => arr.forEach((a) => {
+      const sd = a.k % 2 ? 1 : -1, y0 = X.yT - 0.1 * X.u * a.k, ph = a.k * 1.7;
+      for (let j = 0; j <= SEG; j++) { const q = j / SEG, pt = a.pts[j]; pt[0] = sd * (0.5 + q * 1.6 + 0.1 * a.k) * X.u + Math.sin(t * 1.4 + q * 5 + ph) * 0.35 * q * X.u; pt[1] = y0 - q * L * 0.65 + Math.sin(t * 1.1 + ph) * 0.2; pt[2] = -0.3 * X.u - q * 1.4 * X.u + Math.cos(t * 1.6 + q * 4 + ph) * 0.4 * q * X.u; }
+      a.rb.userData.setPath(a.pts, wf, cam);
+    }));
+  };
+  /* gerombolan kristal geode (Amethyst) */
+  MOTIF.cluster = function (X, p) {
+    const n = cnt(X.cl(p.n, 14), 7), R0 = X.cl(p.r, 2.9) * X.u, ca = X.cl(p.col, X.c.a), arr = [];
+    for (let k = 0; k < n; k++) {
+      const g = new T.Group(), inner = k >= n * 0.6, a = (k / n) * TAU + hsh(k) * 0.5, r = R0 * (inner ? 0.45 : 1) * (0.8 + 0.3 * hsh(k * 3)), h = (0.9 + 1.5 * hsh(k * 7.3)) * X.u * (inner ? 1.25 : 1); X.add(g);
+      const m = new T.Mesh(G.CRYSTAL, mSol(lerpC(ca, 0xffffff, 0.22 * (k % 3)), ca, 0.85, 0.15, 0.12)); m.scale.set(0.32 * X.u, h, 0.32 * X.u); m.position.y = h * 0.42; m.frustumCulled = false; g.add(m);
+      g.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); g.rotation.set(Math.sin(a) * (inner ? 0.2 : 0.55), hsh(k) * 3, -Math.cos(a) * (inner ? 0.2 : 0.55)); arr.push([m, k]);
+    }
+    const core = X.pl(G.PLN, mAdd(AR.tGlow(), ca, 0.6), R0 * 2.4, R0 * 2.4); core.rotation.x = -PI / 2; core.position.y = 0.12;
+    X.on((t) => { arr.forEach(([m, k]) => { m.material.emissiveIntensity = 0.5 + 0.45 * Math.sin(t * 2.2 + k * 1.1); }); core.material.opacity = 0.45 + 0.2 * Math.sin(t * 2); });
+  };
+  /* pecahan kaca obsidian mengorbit (Obsidian) */
+  MOTIF.shardring = function (X, p) {
+    const n = cnt(X.cl(p.n, 8), 4), R0 = X.cl(p.r, 2.9) * X.u, ca = X.cl(p.col, X.c.a), arr = [];
+    for (let k = 0; k < n; k++) { const m = new T.Mesh(G.CRYSTAL, mSol(0x0a0612, ca, 0.5 + 0.3 * (k % 2), 0.9, 0.1)); m.scale.set(0.22 * X.u, (1.2 + 0.8 * hsh(k * 2.7)) * X.u, 0.16 * X.u); m.frustumCulled = false; X.add(m); arr.push([m, k]); }
+    X.on((t) => arr.forEach(([m, k]) => {
+      const a = (k / n) * TAU + t * 0.45, rr = R0 * (1 + 0.08 * Math.sin(t * 1.3 + k));
+      m.position.set(Math.cos(a) * rr, X.yM + (1.2 + 1.8 * ((k % 3) / 2)) * X.u + Math.sin(t * 1.5 + k * 1.3) * 0.3, Math.sin(a) * rr); m.rotation.set(0.35 * Math.sin(t + k), -a, 0.9 + 0.2 * Math.sin(t * 1.7 + k));
+    }));
+  };
+  /* permata prisma berputar di atas kepala (Emerald) */
+  MOTIF.prism = function (X, p) {
+    const r = X.cl(p.r, 0.95) * X.u, ca = X.cl(p.col, X.c.a), y = X.cl(p.y, X.yT + 2.8 * X.u), g = new T.Group(); g.position.y = y; X.add(g);
+    const gem = new T.Mesh(G.OCT, mSol(ca, ca, 0.9, 0.2, 0.08)); gem.scale.set(r * 0.7, r * 1.15, r * 0.7); gem.frustumCulled = false; g.add(gem);
+    const wire = new T.Mesh(G.OCT, mAdd(null, 0xffffff, 0.3)); wire.material.wireframe = true; wire.scale.set(r * 0.82, r * 1.34, r * 0.82); wire.frustumCulled = false; g.add(wire);
+    const rays = X.pl(G.PLN, mAdd(AR.tRays(12), ca, 0.7), r * 6, r * 6, g), glow = X.pl(G.PLN, mAdd(AR.tGlow(), ca, 0.8), r * 4, r * 4, g); X.bb(rays); X.bb(glow);
+    X.on((t) => { gem.rotation.y = t * 1.1; wire.rotation.y = -t * 0.8; g.position.y = y + Math.sin(t * 1.6) * 0.15 * X.u; rays.rotation.z = t * 0.3; });
+  };
+  /* cincin neon melebar naik + batang equalizer (Neon) */
+  MOTIF.rings = function (X, p) {
+    const n = cnt(X.cl(p.n, 5), 3), ca = X.cl(p.col, X.c.a), cb = X.cl(p.col2, 0xffffff), arr = [];
+    for (let k = 0; k < n; k++) { const m = new T.Mesh(G.TOR, mAdd(null, k % 2 ? ca : cb, 0.9)); m.rotation.x = PI / 2; m.frustumCulled = false; X.add(m); arr.push([m, k]); }
+    X.on((t) => arr.forEach(([m, k]) => { const q = (t * 0.35 + k / n) % 1, s2 = X.u * (1.6 + 1.4 * Math.sin(q * PI)); m.position.y = q * (X.yT + 3 * X.u); m.scale.set(s2, s2, s2 * 2.2); m.material.opacity = Math.sin(q * PI) * 0.9; }));
+  };
+  MOTIF.bars = function (X, p) {
+    const n = cnt(X.cl(p.n, 18), 8), R0 = X.cl(p.r, 3.2) * X.u, ca = X.cl(p.col, X.c.a), cb = X.cl(p.col2, 0xffffff), arr = [];
+    for (let k = 0; k < n; k++) { const m = new T.Mesh(G.BOX, mSol(0x08040f, k % 2 ? ca : cb, 1.2, 0.3, 0.3)); m.frustumCulled = false; X.add(m); const a = (k / n) * TAU; m.position.set(Math.cos(a) * R0, 0, Math.sin(a) * R0); m.rotation.y = -a; arr.push([m, k]); }
+    X.on((t) => arr.forEach(([m, k]) => { const h = (0.4 + 1.6 * Math.abs(Math.sin(t * 3.2 + k * 0.9) * Math.sin(t * 1.3 + k * 0.4))) * X.u; m.scale.set(0.2 * X.u, h, 0.2 * X.u); m.position.y = h / 2 + 0.1; }));
+  };
+
+  /* resep baru: tiap skin kembar diberi siluet, ground, dan palet yang jelas berbeda */
+  Object.assign(R, {
+    Blaze: RS(GK("flame", 0xffc02a, 0xff6a10, "sun"), [["wings", { kind: "flame", span: 4.8, col: 0xff8a1a, col2: 0xffe08a, add: true, y: 0, lift: 0.25 }], ["tornado", { n: 24, h: 7.5, r: 2.3, col: 0xff6a12, col2: 0xffe89a }], ["rays", { r: 4.4, col: 0xffb02a, n: 16 }]], [["rise", [0xffd02a, 0xff8a1a, 0xffffff], 50], ["burst", [0xffe08a], 24]]),
+    Netherlord: RS(GK("skull", 0xff1a24, 0x3a0010, "rune2"), [["horns", { col: 0xff2a1a }], ["darkflames", { n: 12, r: 3.3, h: 2.8, col: 0xff2a10 }], ["cracks", { r: 4.4, col: 0xff3a10 }]], [["souls", [0xff5a3a, 0xffffff], 16, { tex: "skull", size: 0.6 }], ["ash", [0xff3a1a, 0x120006], 30, { normal: true }]]),
+    Obsidian: RS(GK("rune", 0x9a5aff, 0x1a0a30, "crystal"), [["shardring", { n: 9, r: 3, col: 0x9a5aff }], ["smoke", { n: 10, col: 0x4a2a80, dark: true, r: 3 }]], [["sparkle", [0xe0c8ff, 0xffffff], 30], ["ash", [0x9a5aff, 0x101018], 26, { normal: true }]]),
+    Amethyst: RS(GK("crystal", 0xd8a0ff, 0x8a40d0), [["cluster", { n: 14, r: 2.9, col: 0xb070ff }], ["orbit", { shape: "gem", n: 7, r: 3, col: 0xe8c0ff, size: 0.22, y: 2.6 }]], [["sparkle", [0xf0d8ff, 0xffffff], 42], ["rise", [0xb070ff], 22]]),
+    Emerald: RS(GK("leaf", 0x3dff8a, 0xc0ffd8, "crystal"), [["prism", { col: 0x2ae070 }], ["crystals", { n: 8, col: 0x2ae070, r: 3.3 }], ["halo", { col: 0x8affb8, r: 1.2, n: 16 }]], [["sparkle", [0xd8ffe8, 0xffffff], 40], ["rise", [0x3dff8a], 22]]),
+    Quartz: RS(GK("petal", 0xff9ad8, 0xffe0f4, "crystal"), [["fan", { n: 7, len: 4, col: 0xffb0e0 }], ["rays", { r: 3.4, col: 0xff9ad8, n: 12, y: 3 }]], [["sparkle", [0xffffff, 0xffc8ee], 46], ["fall", [0xffc8ee], 18, { tex: "star", size: 0.7 }]]),
+    Crimson: RS(GK("rune", 0xff5468, 0xffa0a8, "web"), [["wings", { kind: "bat", span: 4.6, col: 0xff3a4e, col2: 0x300008, add: false, y: 0, lift: 0.3 }], ["slashes", { col: 0xff3a4e, n: 3 }]], [["rise", [0xff5468, 0x8a0018], 44], ["souls", [0xff8a98], 14]]),
+    Phantom: RS(GK("wave", 0x9bf0e0, 0xeafff8, "rune"), [["veil", { n: 4, col: 0x9bf0e0 }], ["smoke", { n: 10, col: 0x9bf0e0, r: 3 }]], [["souls", [0x9bf0e0, 0xffffff], 20, { tex: "skull", size: 0.8 }], ["rise", [0x9bf0e0], 30]]),
+    Wraith: RS(GK("web", 0x7affc8, 0x1a3a30, "rune"), [["bats", { n: 9, col: 0x7affc8, r: 3 }], ["smoke", { n: 12, col: 0x7affc8, dark: true, r: 3 }]], [["souls", [0x7affc8, 0xffffff], 22, { tex: "skull", size: 0.8 }], ["rise", [0x7affc8], 30]]),
+    Neon: RS(GK("circuit", 0xff2ee6, 0x00f5ff), [["rings", { n: 5, col: 0xff2ee6, col2: 0x00f5ff }], ["bars", { n: 18, r: 3.2, col: 0xff2ee6, col2: 0x00f5ff }]], [["sparkle", [0xff2ee6, 0x00f5ff, 0xffffff], 46], ["burst", [0x00f5ff, 0xff2ee6], 30]]),
+    Jade: RS(GK("hex", 0x9dffd8, 0x2aa87a, "leaf"), [["gyro", { n: 2, r: 2.7, col: 0x6affc0 }], ["orbit", { shape: "coin", n: 6, r: 3, col: 0x6affc0, size: 0.34, y: 2.3 }], ["halo", { col: 0x9dffd8, r: 1.3, n: 18 }]], [["sparkle", [0xeafff6, 0x9dffd8], 40], ["rise", [0x9dffd8], 26]]),
+  });
+  Object.assign(HERO, {
+    Blaze: { m: [["meteors", { col: 0xffb030, col2: 0xffffff, n: 4 }], ["shock", { col: 0xffb030, col2: 0xfff0a0, n: 3 }]], p: [["ember", [0xffd02a, 0xff7a1a, 0xffffff], 50]] },
+    Netherlord: { m: [["shock", { col: 0xff2a1a, col2: 0x400010, n: 3 }], ["blackhole", { col: 0xff2a1a, col2: 0x200008, r: 0.9, y: 5.6 }]], p: [] },
+    Obsidian: { m: [["blackhole", { col: 0x9a5aff, col2: 0x1a0a30, r: 0.8, y: 5.2 }]], p: [] },
+    Amethyst: { m: [["pillar", { col: 0xb070ff, col2: 0xffffff, h: 10, r: 0.8, taper: 1 }]], p: [["spiral", [0xe8c0ff, 0xffffff], 26]] },
+    Emerald: { m: [["shell", { col: 0x2ae070, col2: 0xc0ffd8, r: 1.9 }]], p: [["motes", [0x8affb8, 0xffffff], 26]] },
+    Quartz: { m: [["slashes", { col: 0xffc8ee, n: 3 }]], p: [] },
+    Crimson: { m: [["shock", { col: 0xff3a4e, col2: 0x300008, n: 3 }]], p: [] },
+    Phantom: { m: [["runes", { col: 0x9bf0e0, n: 8 }]], p: [] },
+    Wraith: { m: [["arcs", { col: 0x7affc8, n: 3, r: 2.2 }]], p: [] },
+    Neon: { m: [["comets", { col: 0xff2ee6, col2: 0x00f5ff, n: 5, spd: 1.3 }]], p: [["spark", [0xff2ee6, 0x00f5ff], 34]] },
+    Jade: { m: [["risers", { col: 0x6affc0, kind: "leaf", n: 3, h: 4 }]], p: [] },
+  });
 
   function elevate(rec, name, lite) {
     if (rec.__e) return rec;

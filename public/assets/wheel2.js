@@ -118,114 +118,13 @@
     if (CF.p.length) requestAnimationFrame(cfLoop); else { CF.run = 0; x.clearRect(0, 0, CF.W, H); }
   }
 
-  const CSS = `
-#wconf{position:fixed;inset:0;width:100vw;height:100vh;z-index:120;pointer-events:none}
-#wcrate{position:fixed;inset:0;z-index:110;display:none;opacity:0;transition:opacity .35s;pointer-events:none;overflow:hidden;font-family:"Chakra Petch",sans-serif;--rc:#fff;--rc2:#888;--bh:min(84vh,340px);--bw:calc(var(--bh)*.76);--wv:calc(var(--bh)*.64);--rh:calc(var(--wv)/3)}
-#wcrate.on{display:block}
-#wcrate.show{opacity:1;pointer-events:auto}
-#wcrate .wc-dim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,2,14,.72),rgba(4,2,14,.42) 30%,rgba(4,2,14,.5) 70%,rgba(4,2,14,.8));transition:opacity .7s}
-#wcrate.rev .wc-dim{opacity:.5}
-#wcrate .wc-fade{position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(0deg,rgba(6,3,20,.92),rgba(6,3,20,.55) 55%,transparent);opacity:0;transition:opacity .7s}
-#wcrate.rev .wc-fade{opacity:1}
-#wcrate .wc-rays{position:absolute;left:50%;top:46%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--rc) 42%,transparent) 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(circle,#000 0,rgba(0,0,0,.5) 14%,transparent 34%);mask:radial-gradient(circle,#000 0,rgba(0,0,0,.5) 14%,transparent 34%);animation:wcrot 30s linear infinite;opacity:.55;will-change:transform}
-#wcrate.rev .wc-rays{opacity:.3}
-@keyframes wcrot{to{transform:rotate(360deg)}}
-#wcrate .wc-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#wcrate .wc-ic{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
-#wcrate .wc-ic canvas,#wcrate .wc-ic img{position:static!important;inset:auto!important;display:block;width:100%!important;height:100%!important;object-fit:contain;filter:drop-shadow(0 3px 0 rgba(0,0,0,.55))}
-#wcrate .wc-box{position:absolute;left:50%;top:50%;width:var(--bw);height:var(--bh);margin:calc(var(--bh)/-2) 0 0 calc(var(--bw)/-2);padding:calc(var(--bh)*.045) calc(var(--bh)*.05) 0;box-sizing:border-box;transition:opacity .5s,transform .6s cubic-bezier(.5,0,.8,.3);filter:drop-shadow(0 12px 28px rgba(0,0,0,.65));animation:wcbox .6s cubic-bezier(.2,1.4,.3,1) both}
-@keyframes wcbox{0%{opacity:0;transform:scale(.7) translateY(30px)}100%{opacity:1;transform:none}}
-#wcrate.rev .wc-box{opacity:0;transform:scale(1.18);pointer-events:none}
-#wcrate .wc-box::before{content:"";position:absolute;inset:0;clip-path:polygon(0 12px,12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px));background:linear-gradient(180deg,#fff,var(--rc) 7%,var(--rc2) 93%,#fff)}
-#wcrate .wc-box::after{content:"";position:absolute;inset:4px;clip-path:polygon(0 10px,10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px));background:repeating-linear-gradient(180deg,transparent 0 calc(var(--bh)*.19),rgba(0,0,0,.4) calc(var(--bh)*.19) calc(var(--bh)*.19 + 3px)),repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 6px,transparent 6px 14px),linear-gradient(90deg,color-mix(in srgb,var(--rc2) 45%,#160a06),color-mix(in srgb,var(--rc) 24%,#2c170c) 50%,color-mix(in srgb,var(--rc2) 45%,#160a06))}
-#wcrate .wc-box>*{position:relative;z-index:1}
-#wcrate .wc-bt{height:calc(var(--bh)*.075);display:flex;align-items:center;justify-content:center;font:400 clamp(11px,3.4vh,18px)/1 Bungee,"Chakra Petch",sans-serif;letter-spacing:.14em;color:#fff;text-shadow:0 2px 0 #000,0 0 12px var(--rc)}
-#wcrate .wc-vwrap{position:relative;margin-top:calc(var(--bh)*.012)}
-#wcrate .wc-vw{position:relative;height:var(--wv);width:84%;margin:0 auto;overflow:hidden;border:3px solid #eceff6;background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.18) 50%,rgba(0,0,0,.6)),#170c08;box-shadow:inset 0 0 24px #000,0 0 0 2px #000}
-#wcrate .wc-vreel{position:absolute;left:0;right:0;top:0;will-change:transform}
-#wcrate .wc-row{height:var(--rh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--rh)*.03);transform:scale(var(--s,.8));opacity:var(--o,.5);will-change:transform}
-#wcrate .wc-row .rn{font:700 clamp(9px,2.5vh,14px)/1.05 "Chakra Petch",sans-serif;color:#fff;text-shadow:0 2px 0 #000;white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis;padding:.1em 0}
-#wcrate .wc-row .ri{width:calc(var(--rh)*.6);height:calc(var(--rh)*.6)}
-#wcrate .wc-row.hit{animation:wchit .7s ease-out}
-@keyframes wchit{0%{filter:brightness(2.6)}100%{filter:none}}
-#wcrate .wc-sel{position:absolute;left:0;right:0;top:var(--rh);height:var(--rh);border:3px solid #ff2d3a;box-shadow:0 0 14px #ff2d3a,inset 0 0 18px rgba(255,45,58,.35);pointer-events:none;z-index:2;animation:wcsel 1s ease-in-out infinite}
-@keyframes wcsel{50%{box-shadow:0 0 24px #ff2d3a,inset 0 0 26px rgba(255,45,58,.5)}}
-#wcrate .wc-ar{position:absolute;top:calc(var(--rh) + var(--rh)/2 - var(--bh)*.045);width:8.5%;height:calc(var(--bh)*.09);background:linear-gradient(135deg,#f2c4ff,#b04cff 45%,#4a12a8);clip-path:polygon(0 0,100% 50%,0 100%,32% 50%);filter:drop-shadow(0 0 8px #b04cff);animation:wcar .8s ease-in-out infinite}
-#wcrate .wc-ar.l{left:-.5%}#wcrate .wc-ar.r{right:-.5%;transform:scaleX(-1);animation-name:wcar2}
-@keyframes wcar{50%{transform:translateX(4px)}}@keyframes wcar2{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) translateX(4px)}}
-#wcrate .wc-bclaim{display:block;margin:calc(var(--bh)*.03) auto 0;padding:.4em 1.7em;border:3px solid #1a1a22;border-radius:3px;background:linear-gradient(180deg,#f2f3f8,#a4a6b6 55%,#82849a);color:#14141c;font:400 clamp(12px,3.6vh,19px)/1 Bungee,"Chakra Petch",sans-serif;letter-spacing:.1em;cursor:pointer;box-shadow:0 3px 0 #000,inset 0 2px 0 #fff;opacity:.75}
-#wcrate .wc-bclaim.rd{opacity:1;background:linear-gradient(180deg,#fff,var(--rc) 50%,var(--rc2));animation:wcpulse 1.1s ease-in-out infinite}
-#wcrate .wc-bclaim:active{transform:translateY(2px)}
-#wcrate .wc-skip{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));padding:7px 14px;border:2px solid #fff6;border-radius:999px;background:#0008;color:#fff;font:700 13px "Chakra Petch",sans-serif;cursor:pointer;transition:opacity .3s}
-#wcrate.rev .wc-skip{opacity:0;pointer-events:none}
-#wcrate .wc-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
-#wcrate .wc-flash.go{animation:wcfl .9s ease-out}
-@keyframes wcfl{0%{opacity:.95}100%{opacity:0}}
-#wcrate .wc-plate{position:absolute;left:50%;bottom:calc(2.2vh + env(safe-area-inset-bottom,0px));width:min(94vw,740px);height:clamp(92px,28vh,150px);transform:translate(-50%,140%);transition:transform .75s cubic-bezier(.2,1.2,.3,1);display:flex;align-items:stretch}
-#wcrate.rev .wc-plate{transform:translate(-50%,0)}
-#wcrate .wc-plate::before{content:"";position:absolute;inset:0;clip-path:polygon(0 14%,3% 0,97% 0,100% 14%,100% 86%,97% 100%,3% 100%,0 86%);background:conic-gradient(from var(--ang,0deg),var(--rc),#fff,var(--rc2),var(--rc),var(--rc2),#fff,var(--rc));animation:wcang 5s linear infinite}
-@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
-@keyframes wcang{to{--ang:360deg}}
-#wcrate .wc-plate::after{content:"";position:absolute;inset:3px;clip-path:polygon(0 14%,3% 0,97% 0,100% 14%,100% 86%,97% 100%,3% 100%,0 86%);background:linear-gradient(100deg,rgba(14,8,36,.97),rgba(32,14,66,.95) 55%,rgba(14,8,36,.97));box-shadow:inset 0 0 40px color-mix(in srgb,var(--rc) 22%,transparent)}
-#wcrate .wc-plate>*{position:relative;z-index:1}
-#wcrate .wc-crest{flex:0 0 clamp(76px,24vh,128px);margin:0 0 0 clamp(8px,2vw,18px);align-self:center;height:clamp(76px,24vh,128px);position:relative;display:flex;align-items:center;justify-content:center}
-#wcrate .wc-crest::before{content:"";position:absolute;inset:0;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);background:linear-gradient(160deg,#fff,var(--rc) 40%,var(--rc2))}
-#wcrate .wc-crest::after{content:"";position:absolute;inset:4px;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--rc) 40%,#241a52),#0d0828 75%)}
-#wcrate .wc-crest .wc-ic{position:relative;z-index:1;width:74%;height:74%;animation:wcfloat 2.6s ease-in-out infinite}
-@keyframes wcfloat{50%{transform:translateY(-4%)}}
-#wcrate .wc-info{flex:1;min-width:0;padding:0 clamp(8px,2vw,18px);display:flex;flex-direction:column;justify-content:center;gap:.5vh}
-#wcrate .wc-lab{font:700 clamp(9px,2.3vh,13px)/1 "Chakra Petch",sans-serif;letter-spacing:.26em;color:var(--rc);text-shadow:0 0 12px var(--rc);opacity:0;transform:translateX(-14px);transition:all .5s .5s}
-#wcrate.rev .wc-lab{opacity:1;transform:none}
-#wcrate .wc-name{font:400 clamp(22px,7.4vh,50px)/1.1 Bungee,"Chakra Petch",sans-serif;letter-spacing:.03em;color:#fff;filter:drop-shadow(0 3px 0 rgba(8,2,28,.95));opacity:0;white-space:nowrap;overflow:visible;padding:.1em 0}
-#wcrate.rev .wc-name{animation:wcnm .85s .55s cubic-bezier(.2,1.5,.3,1) both}
-@keyframes wcnm{0%{opacity:0;transform:scale(2.6) translateY(-12px);filter:blur(14px) drop-shadow(0 0 20px #fff)}55%{opacity:1}100%{opacity:1;transform:none;filter:blur(0) drop-shadow(0 3px 0 rgba(8,2,28,.95))}}
-#wcrate .wc-chips{display:flex;flex-wrap:wrap;gap:.6vh 6px;opacity:0;transform:translateY(10px);transition:all .5s 1.1s}
-#wcrate.rev .wc-chips{opacity:1;transform:none}
-#wcrate .wc-chips b{font:700 clamp(9px,2.2vh,12px)/1 "Chakra Petch",sans-serif;color:#fff;padding:.4em .9em;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 30%,#1a1240),#0f0a2c);clip-path:polygon(0 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,0 100%);border-left:3px solid var(--rc);letter-spacing:.04em}
-#wcrate .wc-chips b em{font-style:normal;color:var(--rc)}
-#wcrate .wc-chips b.lv{display:inline-flex;gap:3px;align-items:center}
-#wcrate .wc-chips b.lv u{width:9px;height:9px;background:#3a2f66;transform:rotate(45deg);display:inline-block}
-#wcrate .wc-chips b.lv u.on{background:linear-gradient(135deg,#fff,var(--rc));box-shadow:0 0 8px var(--rc)}
-#wcrate .wc-chips b.lv u.nw{animation:wcpip 1s .9s ease-in-out infinite}
-@keyframes wcpip{50%{transform:rotate(45deg) scale(1.5);box-shadow:0 0 14px #fff}}
-#wcrate .wc-claim{flex:0 0 auto;align-self:center;margin:0 clamp(10px,2.4vw,22px) 0 0;padding:clamp(9px,2.2vh,16px) clamp(18px,4vw,36px);border:0;background:linear-gradient(180deg,#fff,var(--rc) 45%,var(--rc2));color:#120633;font:400 clamp(14px,3.6vh,22px)/1 Bungee,"Chakra Petch",sans-serif;letter-spacing:.08em;cursor:pointer;clip-path:polygon(0 50%,12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%);position:relative;overflow:hidden;opacity:0;transform:scale(.6);transition:opacity .4s 1.3s,transform .5s 1.3s cubic-bezier(.2,1.6,.3,1);animation:wcpulse 1.3s ease-in-out infinite;pointer-events:none;text-shadow:0 1px 0 rgba(255,255,255,.6)}
-#wcrate.fin .wc-claim{opacity:1;transform:none;pointer-events:auto}
-#wcrate .wc-claim::after{content:"";position:absolute;top:0;bottom:0;width:36%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.9),transparent);transform:skewX(-20deg);animation:wcshine 2.2s ease-in-out infinite}
-@keyframes wcshine{0%{left:-50%}60%,100%{left:140%}}
-@keyframes wcpulse{50%{filter:drop-shadow(0 0 14px var(--rc))}}
-#wcrate .wc-claim:active{transform:scale(.94)}
-@media (max-aspect-ratio:1/1){#wcrate{--cw:min(30vw,22vh,150px)}#wcrate .wc-plate{flex-wrap:wrap;height:auto;min-height:150px;padding:10px 0}#wcrate .wc-info{flex-basis:50%}#wcrate .wc-claim{margin:6px auto 4px;flex-basis:100%}}
-#wtoast{position:fixed;left:50%;top:calc(9vh + env(safe-area-inset-top,0px));z-index:112;pointer-events:none;display:none;transform:translateX(-50%);--rc:#ffd23f;--rc2:#c47a00}
-#wtoast.go{display:flex;animation:wtin 3.6s cubic-bezier(.2,1.3,.3,1) forwards}
-@keyframes wtin{0%{opacity:0;transform:translate(-50%,-40px) scale(.6)}10%{opacity:1;transform:translate(-50%,0) scale(1.08)}16%{transform:translate(-50%,0) scale(1)}84%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-22px) scale(.94)}}
-#wtoast .tw{position:relative;display:flex;align-items:center;gap:10px;padding:8px 22px 8px 10px;color:#fff;font:700 13px "Chakra Petch",sans-serif}
-#wtoast .tw::before{content:"";position:absolute;inset:0;clip-path:polygon(0 50%,12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%);background:linear-gradient(180deg,#fff,var(--rc) 40%,var(--rc2))}
-#wtoast .tw::after{content:"";position:absolute;inset:3px;clip-path:polygon(0 50%,10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%);background:linear-gradient(90deg,#1a0d44,#34166e 60%,#1a0d44)}
-#wtoast .tw>*{position:relative;z-index:1}
-#wtoast .ti{width:38px;height:38px;animation:wcfloat 1.4s ease-in-out infinite}
-#wtoast .ti canvas{width:100%;height:100%}
-#wtoast .tn{font:400 clamp(18px,4.4vh,26px)/1 Bungee,"Chakra Petch",sans-serif;color:var(--rc);text-shadow:0 2px 0 #120633,0 0 14px var(--rc)}
-#wtoast .tl{display:block;font:700 10px/1 "Chakra Petch",sans-serif;letter-spacing:.26em;color:#cdbdff;margin-bottom:3px}
-#wvig{position:fixed;inset:0;z-index:95;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 35%,var(--vc,#fff) 130%);mix-blend-mode:screen}
-#wvig.go{animation:wvig 2.4s ease-out forwards}
-@keyframes wvig{0%{opacity:0}15%{opacity:.85}100%{opacity:0}}
-#wban{position:fixed;left:0;right:0;top:19%;z-index:112;pointer-events:none;text-align:center;display:none}
-#wban b{display:inline-block;font:400 clamp(30px,10vh,84px)/1 Bungee,"Chakra Petch",sans-serif;color:var(--rc);text-shadow:0 4px 0 #120633,0 0 30px var(--rc),0 0 70px var(--rc);letter-spacing:.04em}
-#wban b i{display:inline-block;font-style:normal;opacity:0;transform:translateY(-60px) scale(2);animation:wbl .55s cubic-bezier(.2,1.5,.3,1) forwards}
-@keyframes wbl{to{opacity:1;transform:none}}
-#wban small{display:block;margin-top:6px;font:700 clamp(12px,3vh,20px) "Chakra Petch",sans-serif;color:#fff;letter-spacing:.3em;text-shadow:0 2px 0 #120633;opacity:0;animation:wbs .6s .7s forwards}
-@keyframes wbs{to{opacity:1}}
-#wban.out{transition:opacity .5s;opacity:0}
-@media (prefers-reduced-motion:reduce){#wcrate .wc-rays,#wcrate .wc-plate::before{animation:none}}
-`;
   let crate = null;
   function buildUI() {
     if (crate) return;
-    const st = document.createElement("style"); st.id = "gm-wheel2"; st.textContent = CSS; document.head.appendChild(st);
-    crate = document.createElement("div"); crate.id = "wcrate";
+        crate = document.createElement("div"); crate.id = "wcrate";
     crate.innerHTML =
       '<div class="wc-dim"></div><div class="wc-fade"></div><div class="wc-rays"></div><canvas class="wc-fx"></canvas>' +
-      '<div class="wc-box"><div class="wc-bt"></div><div class="wc-vwrap"><div class="wc-vw"><div class="wc-vreel"></div><i class="wc-sel"></i></div><i class="wc-ar l"></i><i class="wc-ar r"></i></div><button class="wc-bclaim" type="button">CLAIM</button></div>' +
+      '<div class="wc-stage"><div class="wc-bt"></div><div class="wc-track"><div class="wc-reel"></div><i class="wc-sel"></i><i class="wc-ar t"></i><i class="wc-ar b"></i></div><button class="wc-bclaim" type="button">CLAIM</button></div>' +
       '<div class="wc-plate"><div class="wc-crest"></div><div class="wc-info"><div class="wc-lab"></div><div class="wc-name"></div><div class="wc-chips"></div></div><button class="wc-claim" type="button">TERIMA</button></div>' +
       '<div class="wc-flash"></div><button class="wc-skip" type="button">Lewati ›</button>';
     document.body.appendChild(crate);
@@ -308,7 +207,7 @@
   const KIND_TAG = { k: "SKIN", s: "SKILL", c: "KOIN" };
   function cardEl(d) {
     const c = document.createElement("div"); c.className = "wc-row"; c.style.setProperty("--ic", RAR[d.tier].c);
-    c.innerHTML = '<div class="rn"></div><div class="ri"></div>';
+    c.innerHTML = '<div class="ri"></div><div class="rn"></div>';
     $(".ri", c).appendChild(iconNode(d)); $(".rn", c).textContent = baseName(d) + (d.kind == "s" ? " · Lv " + d.lv : "");
     c._d = d; return c;
   }
@@ -343,7 +242,7 @@
     const rt = d.tier, R = RAR[rt], N = 40, FIN = 34, list = buildList(d, N + 6);
     list[FIN] = d;
     crate.className = "on"; crate.style.setProperty("--rc", R.c); crate.style.setProperty("--rc2", R.c2);
-    const reel = $(".wc-vreel", crate), win = $(".wc-vw", crate); reel.textContent = ""; reel.style.transition = "none";
+    const reel = $(".wc-reel", crate), win = $(".wc-track", crate), sel = $(".wc-sel", crate); reel.textContent = ""; reel.style.transition = "none";
     $(".wc-bt", crate).textContent = d.kind == "k" ? "PETI SKIN" : "PETI SKILL";
     const bcl = $(".wc-bclaim", crate); bcl.classList.remove("rd"); bcl.onclick = () => { if (!done) fin(); };
     const cards = list.map((it) => { const c = cardEl(it); reel.appendChild(c); return c; });
@@ -352,24 +251,24 @@
     fxStart(sp, rt);
     requestAnimationFrame(() => crate.classList.add("show"));
     ARW.play("ui_open", 0.7);
-    let winH = 200, step = 66;
-    const measure = () => { winH = win.clientHeight || 200; step = cards[0].offsetHeight || 66; };
-    const centerY = (i) => i * step + step / 2 - winH / 2;
+    let winW = 600, cw = 100, step = 110;
+    const measure = () => { winW = win.clientWidth || 600; cw = cards[0].offsetWidth || 100; step = cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : cw * 1.1; };
+    const centerY = (i) => i * step + cw / 2 - winW / 2;
     const jit = rnd(-0.3, 0.3) * step;
     const dur = 4600 + rt * 420, t0 = performance.now() + 500; let revd = 0, lastI = -1, done = 0, prevNm = null, claimed = 0;
     const shine = (c, on) => { if (!c) return; const nm = $(".rn", c); if (on) nm.innerHTML = nameHTML(c._d) + (c._d.kind == "s" ? ' <small style="font-size:.72em;color:#cfe">Lv ' + c._d.lv + "</small>" : ""); else nm.textContent = baseName(c._d) + (c._d.kind == "s" ? " · Lv " + c._d.lv : ""); };
-    const lay = (y) => {
-      const mid = y + winH / 2 - step / 2, ci = Math.round(mid / step);
-      for (let i = Math.max(0, ci - 3); i <= Math.min(cards.length - 1, ci + 3); i++) {
-        const dd = Math.abs(i * step - mid) / step, f = Math.max(0, 1 - dd);
-        cards[i].style.setProperty("--s", (0.78 + 0.26 * f).toFixed(3)); cards[i].style.setProperty("--o", (0.5 + 0.5 * f).toFixed(3));
+    const lay = (x) => {
+      const mid = x + winW / 2, ci = Math.round((mid - cw / 2) / step);
+      for (let i = Math.max(0, ci - 4); i <= Math.min(cards.length - 1, ci + 4); i++) {
+        const d = (i * step + cw / 2 - mid) / step, f = Math.max(0, 1 - Math.abs(d)), c = cards[i].style;
+        c.setProperty("--s", (0.66 + 0.46 * f * f).toFixed(3)); c.setProperty("--o", (0.4 + 0.6 * f).toFixed(3)); c.setProperty("--ry", (-clamp(d, -2, 2) * 22).toFixed(1) + "deg");
       }
-      return ci + 0;
+      return ci;
     };
-    measure(); reel.style.transform = "translateY(" + -centerY(0) + "px)"; lay(centerY(0));
+    measure(); reel.style.transform = "translateX(" + -centerY(0) + "px)"; lay(centerY(0));
     function fin() {
       if (done) return; done = 1;
-      measure(); reel.style.transition = "transform .45s cubic-bezier(.2,1.5,.35,1)"; const fx0 = centerY(FIN); reel.style.transform = "translateY(" + -fx0 + "px)"; lay(fx0); bcl.classList.add("rd");
+      measure(); reel.style.transition = "transform .45s cubic-bezier(.2,1.5,.35,1)"; const fx0 = centerY(FIN); reel.style.transform = "translateX(" + -fx0 + "px)"; lay(fx0); bcl.classList.add("rd");
       cards[FIN].classList.add("hit"); shine(prevNm, 0); shine(cards[FIN], 1);
       ARW.play("reel_stop", 0.9); setTimeout(() => ARW.play(R.snd, 0.9), 120);
       $(".wc-flash", crate).classList.remove("go"); void crate.offsetWidth; $(".wc-flash", crate).classList.add("go");
@@ -390,9 +289,9 @@
       if (!crate.classList.contains("on") || done) return;
       const k = clamp((now - t0) / dur, 0, 1), e = 1 - Math.pow(1 - k, 4);
       const x = (centerY(FIN) + jit) * e + centerY(0) * (1 - e);
-      reel.style.transform = "translateY(" + -x + "px)";
+      reel.style.transform = "translateX(" + -x + "px)";
       const ci = lay(x);
-      if (ci != lastI) { lastI = ci; ARW.play("reel_tick", 0.5, 0.9 + (1 - k) * 0.45 + Math.random() * 0.05); if (cards[ci]) { shine(prevNm, 0); shine(cards[ci], 1); prevNm = cards[ci]; } }
+      if (ci != lastI) { lastI = ci; sel.classList.remove("tk"); void sel.offsetWidth; sel.classList.add("tk"); ARW.play("reel_tick", 0.5, 0.9 + (1 - k) * 0.45 + Math.random() * 0.05); if (cards[ci]) { shine(prevNm, 0); shine(cards[ci], 1); prevNm = cards[ci]; } }
       if (k >= 1) fin(); else requestAnimationFrame(step_);
     }
     requestAnimationFrame(step_);
