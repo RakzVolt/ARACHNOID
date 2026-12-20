@@ -25,7 +25,7 @@ pub fn kv() -> Result<(String, String), Fail> {
     let t = std::env::var("SUPABASE_SERVICE_ROLE_KEY").map_err(|_| srv("SUPABASE_SERVICE_ROLE_KEY belum diatur"))?;
     Ok((u.trim_end_matches('/').to_string(), t.trim().to_string()))
 }
-async fn rpc(name: &str, body: Value) -> Result<Value, Fail> {
+pub async fn rpc(name: &str, body: Value) -> Result<Value, Fail> {
     let (u, t) = kv()?;
     let r = http()
         .post(format!("{u}/rest/v1/rpc/{name}"))
@@ -37,6 +37,7 @@ async fn rpc(name: &str, body: Value) -> Result<Value, Fail> {
         .await
         .map_err(|e| srv(format!("supabase tidak terjangkau: {e}")))?;
     let status = r.status();
+    // Badan kosong (fungsi void / 204) dianggap null, bukan kesalahan.
     let text = r.text().await.map_err(|e| srv(format!("supabase: gagal baca balasan: {e}")))?;
     let j: Value = if text.trim().is_empty() { Value::Null } else { serde_json::from_str(&text).unwrap_or(Value::String(text.clone())) };
     if !status.is_success() {
@@ -94,5 +95,11 @@ pub async fn cooldown(key: &str, secs: i64) -> Result<(), Fail> {
         let ttl = vi(&rd(json!(["TTL", key])).await?);
         return locked(ttl.max(1));
     }
+    Ok(())
+}
+
+/// hapus kunci pembatas/penguncian (dipakai setelah ganti sandi berhasil)
+pub async fn rl_clear(key: &str) -> Result<(), Fail> {
+    rd(json!(["DEL", key])).await?;
     Ok(())
 }
