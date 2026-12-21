@@ -27943,6 +27943,7 @@
                 }),
               );
           } else acts.append(btn("mp-b", "Ajak", () => invite(p.id)));
+          if (window.PVP && LOBBY && p.w == "L" && p.v) acts.append(btn("mp-q", "PVP", () => PVP.challenge(p.id)));
           r.append(av, t, acts);
           list.append(r);
         };
@@ -38490,5 +38491,10 @@
     <script src="assets/aura.js"></script>
     <script src="assets/wheel2.js"></script>
     <script src="assets/namefx.js"></script>
+    <script src="assets/skills2.js"></script>
+    <script src="assets/elysium.js"></script>
+    <script src="assets/elysium2.js"></script>
+    <script src="assets/pvp.js"></script>
+    <script src="assets/sky2.js"></script>
   </body>
 </html>
