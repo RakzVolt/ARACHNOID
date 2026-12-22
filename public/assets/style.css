@@ -12173,10 +12173,36 @@ html body .auth-box .btn {
   }
 }
 
+/* mode ringan: efek teks tetap hidup, hanya filter dan partikel yang dimatikan */
 .arn-lite .arn,
-.arn-lite .arn *,
-.arn-lite .arn::before,
-.arn-lite .arn::after {
-  animation: none !important;
+.arn-lite .arn * {
   filter: none !important
+}
+
+.arn-lite .arn::before {
+  animation: none !important;
+  display: none !important
+}
+
+/* teks bergradasi tidak boleh ikut outline/bayangan induk (membuatnya hitam tanpa efek) */
+:where(.arn, .arn *, .arn::before, .arn::after) {
+  -webkit-text-stroke: 0 transparent;
+  text-shadow: none;
+  paint-order: normal
+}
+
+.arn-g,
+.arn-fire i,
+.arn-toxic i,
+.arn-wave i,
+.arn-chrono i,
+.arn-shine::after {
+  -webkit-text-stroke: 0 transparent !important;
+  text-shadow: none !important
+}
+
+/* bar HP cair: isi lama disembunyikan, kanvas yang menggambar */
+.gp .hpr,
+.gp .hpfl {
+  display: none !important
 }
