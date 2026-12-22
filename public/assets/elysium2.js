@@ -363,7 +363,7 @@
         x: tx + Math.sin(bb) * capR * 0.5,
         y: ty,
         z: tz + Math.cos(bb) * capR * 0.5,
-        s: clamp(capR / 4.2, 0.9, 2.1)
+        s: clamp(capR / 9, 0.4, 1.9)
       });
     } else if (kind == 2 && capR > 6) {
       ZIGSPOT.push({
@@ -377,7 +377,7 @@
         x: tx + Math.sin(toCenter + 2.2) * capR * 0.72,
         y: ty,
         z: tz + Math.cos(toCenter + 2.2) * capR * 0.72,
-        s: clamp(capR / 4.5, 0.8, 2.2)
+        s: clamp(capR / 9, 0.45, 2.0)
       });
     } else if (kind == 3 && capR > 5) {
       ARCSPOT.push({
@@ -391,14 +391,14 @@
         x: tx + Math.sin(toCenter + 2.6) * capR * 0.6,
         y: ty,
         z: tz + Math.cos(toCenter + 2.6) * capR * 0.6,
-        s: clamp(capR / 3.8, 1, 2.4)
+        s: clamp(capR / 8, 0.45, 2.1)
       });
     } else {
       TREESPOT.push({
         x: tx + (rnd() - 0.5) * capR * 0.5,
         y: ty,
         z: tz + (rnd() - 0.5) * capR * 0.5,
-        s: clamp(capR / 3.4, 0.9, 2.6)
+        s: clamp(capR / 6, 0.4, 2.5)
       });
     }
     /* pohon di teras di bawah */
@@ -412,7 +412,7 @@
             x: x + L.cx + Math.cos(a) * rr,
             y: L.y1 + 0.35,
             z: z + L.cz + Math.sin(a) * rr,
-            s: clamp(L.rad / 5.4, 0.6, 1.4)
+            s: clamp(L.rad / 11, 0.35, 1.3)
           });
         }
       });
@@ -1119,6 +1119,269 @@
   }
 
   /* =================================================================
+     DETAIL TAMBAHAN: obelisk berkristal, teratai, alang-alang
+     ================================================================= */
+  const OBEL = [];
+  {
+    const B = new Builder(),
+      lt = 0x8c9ba7,
+      dk = 0x5f6e7b,
+      cy = 0x9cf3ff;
+    bx(B, 0, 0.3, 0, 2.2, 0.6, 2.2, dk, true, 0, 200);
+    bx(B, 0, 0.8, 0, 1.7, 0.4, 1.7, lt, false, 0, 201);
+    B.add(new T.CylinderGeometry(0.55, 0.85, 6.2, 4), MT(0, 4.0, 0, Math.PI / 4, 1, 1, 1), (v, n) => {
+      const c = mixC(ca(dk), ca(lt), clamp(n.x * 0.25 + 0.55, 0, 1));
+      const band = Math.abs(((v.y - 1) % 1.5) - 0.75) < 0.07 ? 0.25 : 0;
+      return mixC(mixC(c, MOSS[0], sm(2.2, 1.0, v.y) * 0.55), ca(cy), band);
+    });
+    for (let k = 0; k < 4; k++) {
+      const a = (k * Math.PI) / 2;
+      bx(B, Math.sin(a) * 0.72, 3.6, Math.cos(a) * 0.72, a % Math.PI ? 0.08 : 0.5, 2.0, a % Math.PI ? 0.5 : 0.08, cy, false, 0, 202);
+      bx(B, Math.sin(a) * 0.5, 6.9, Math.cos(a) * 0.5, 1.1, 0.3, 1.1, lt, false, 0, 203);
+    }
+    B.add(new T.ConeGeometry(0.8, 1.2, 4), MT(0, 7.6, 0, Math.PI / 4, 1, 1, 1), stoneCol(lt, true, 204));
+    const n = LOW ? 6 : 8;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * 6.2832 + 0.2;
+      OBEL.push({
+        x: Math.cos(a) * 35,
+        y: 0.05,
+        z: Math.sin(a) * 35,
+        ry: a,
+        s: 1
+      });
+    }
+    instList(B.build(), OBEL);
+    ELY2.crystals = OBEL.map((o, i) => {
+      const m = new T.Mesh(new T.OctahedronGeometry(0.62, 0), new T.MeshBasicMaterial({
+        color: 0xbaf8ff,
+        fog: false
+      }));
+      m.scale.set(1, 1.7, 1);
+      m.position.set(o.x, 9.4, o.z);
+      const sp = new T.Sprite(new T.SpriteMaterial({
+        map: mistTex,
+        color: 0x5fe0ff,
+        transparent: true,
+        opacity: 0.7,
+        blending: T.AdditiveBlending,
+        depthWrite: false,
+        fog: false
+      }));
+      sp.scale.set(5.5, 5.5, 1);
+      sp.position.copy(m.position);
+      G.add(m, sp);
+      return {
+        m,
+        sp,
+        ph: i * 0.9
+      };
+    });
+  }
+  {
+    /* teratai di danau */
+    const B = new Builder();
+    B.add(new T.CylinderGeometry(1.1, 1.1, 0.05, 10), MT(0, 0.05, 0, 0, 1, 1, 1), (v) => mixC(ca(0x2a8a46), ca(0x59c14a), clamp(hash(v.x * 5, v.z * 5), 0, 1)));
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * 6.2832;
+      B.add(new T.ConeGeometry(0.2, 0.75, 5), MT(Math.cos(a) * 0.3, 0.38, Math.sin(a) * 0.3, -a, 1, 1, 0.6, 0, -0.85), (v, n) => mixC(ca(0xffffff), ca(0xff8fc4), clamp((v.y - 0.1) / 0.7 + 0.2, 0, 1)));
+    }
+    B.add(new T.SphereGeometry(0.14, 6, 5), MT(0, 0.2, 0, 0, 1, 1, 1), () => ca(0xffd84a));
+    const geo = B.build(),
+      items = [];
+    const want = LOW ? 22 : 56;
+    for (let n = 0; items.length < want && n < 500; n++) {
+      const a = RN(0, 6.2832),
+        r = RN(38, 90),
+        [x, z] = polar(a, r);
+      if (r > lakeR(a) - 5 || !farFromPill(x, z, 6) || cliffs.some((c) => Math.hypot(c.mx - x, c.mz - z) < c.L[0].rad + 3)) continue;
+      items.push({
+        x,
+        y: 0.07,
+        z,
+        ry: RN(0, 6.28),
+        s: RN(0.8, 1.5)
+      });
+    }
+    instList(geo, items);
+    /* alang-alang di tepi */
+    const B2 = new Builder();
+    for (let k = 0; k < 7; k++) {
+      const a = (k / 7) * 6.2832,
+        hh = 1.8 + hash(k, 3) * 1.6;
+      B2.add(new T.CylinderGeometry(0.03, 0.07, hh, 4), MT(Math.cos(a) * 0.35, hh / 2, Math.sin(a) * 0.35, 0, 1, 1, 1, Math.sin(a) * 0.22, Math.cos(a) * 0.22), (v) => mixC(ca(0x3a9a46), ca(0xa6e45a), clamp(v.y / hh, 0, 1)));
+    }
+    const reed = [];
+    for (let n = 0; reed.length < (LOW ? 24 : 54) && n < 500; n++) {
+      const a = RN(0, 6.2832),
+        r = lakeR(a) + RN(-6, 3),
+        [x, z] = polar(a, r);
+      if (!farFromPill(x, z, 8) || cliffs.some((c) => Math.hypot(c.mx - x, c.mz - z) < c.L[0].rad + 2)) continue;
+      reed.push({
+        x,
+        y: 0.04,
+        z,
+        ry: RN(0, 6.28),
+        s: RN(0.8, 1.5)
+      });
+    }
+    instList(B2.build(), reed);
+  }
+
+  /* =================================================================
+     SPOT DUEL: dua panggung kecil bercahaya di sisi berseberangan
+     ================================================================= */
+  const PADS = [];
+  {
+    const mk = (num, hex, hex2) => {
+      const c = document.createElement("canvas");
+      c.width = c.height = 512;
+      const x = c.getContext("2d");
+      x.translate(256, 256);
+      const rg = x.createRadialGradient(0, 0, 20, 0, 0, 250);
+      rg.addColorStop(0, "rgba(10,18,34,.92)");
+      rg.addColorStop(0.7, "rgba(10,18,34,.86)");
+      rg.addColorStop(1, "rgba(10,18,34,0)");
+      x.fillStyle = rg;
+      x.beginPath();
+      x.arc(0, 0, 250, 0, 6.2832);
+      x.fill();
+      x.strokeStyle = hex;
+      x.lineCap = "round";
+      x.shadowColor = hex;
+      x.shadowBlur = 14;
+      x.lineWidth = 9;
+      x.beginPath();
+      x.arc(0, 0, 232, 0, 6.2832);
+      x.stroke();
+      x.lineWidth = 3;
+      x.beginPath();
+      x.arc(0, 0, 208, 0, 6.2832);
+      x.stroke();
+      x.lineWidth = 5;
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * 6.2832;
+        x.beginPath();
+        x.moveTo(Math.cos(a) * 212, Math.sin(a) * 212);
+        x.lineTo(Math.cos(a) * (i % 2 ? 222 : 228), Math.sin(a) * (i % 2 ? 222 : 228));
+        x.stroke();
+      }
+      /* dua segitiga saling silang */
+      x.lineWidth = 6;
+      for (let k = 0; k < 2; k++) {
+        x.beginPath();
+        for (let i = 0; i < 3; i++) {
+          const a = (i / 3) * 6.2832 + k * 3.1416 - 1.5708;
+          x[i ? "lineTo" : "moveTo"](Math.cos(a) * 160, Math.sin(a) * 160);
+        }
+        x.closePath();
+        x.stroke();
+      }
+      x.shadowBlur = 0;
+      x.fillStyle = hex2;
+      x.globalAlpha = 0.18;
+      x.beginPath();
+      x.arc(0, 0, 118, 0, 6.2832);
+      x.fill();
+      x.globalAlpha = 1;
+      x.fillStyle = "#fff";
+      x.shadowColor = hex;
+      x.shadowBlur = 20;
+      x.font = "900 150px Anton, Impact, sans-serif";
+      x.textAlign = "center";
+      x.textBaseline = "middle";
+      x.fillText(num, 0, 8);
+      const t = new T.CanvasTexture(c);
+      t.anisotropy = 4;
+      return t;
+    };
+    const beamTex = (() => {
+      const c = document.createElement("canvas");
+      c.width = 4;
+      c.height = 128;
+      const x = c.getContext("2d"),
+        g = x.createLinearGradient(0, 128, 0, 0);
+      g.addColorStop(0, "rgba(255,255,255,.95)");
+      g.addColorStop(0.5, "rgba(255,255,255,.22)");
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      x.fillStyle = g;
+      x.fillRect(0, 0, 4, 128);
+      return new T.CanvasTexture(c);
+    })();
+    [
+      [-1, "1", "#34c6ff", "#2a7bff", 0x39c8ff],
+      [1, "2", "#ff7a3d", "#ff3a3a", 0xff7a3d]
+    ].forEach(([sd, num, hex, hex2, col]) => {
+      const R0 = 3.7,
+        grp = new T.Group();
+      grp.position.set(sd * 15, 0, 0);
+      const disc = new T.Mesh(new T.CircleGeometry(R0, 48), new T.MeshBasicMaterial({
+        map: mk(num, hex, hex2),
+        transparent: true,
+        depthWrite: false,
+        fog: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -2
+      }));
+      disc.rotation.x = -Math.PI / 2;
+      disc.position.y = 0.2;
+      disc.renderOrder = 2;
+      /* cincin luar berputar */
+      const ring = new T.Mesh(new T.RingGeometry(R0 * 1.05, R0 * 1.18, 48, 1), new T.MeshBasicMaterial({
+        color: col,
+        transparent: true,
+        opacity: 0.6,
+        blending: T.AdditiveBlending,
+        depthWrite: false,
+        side: 2,
+        fog: false
+      }));
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.23;
+      ring.renderOrder = 3;
+      /* tiang cahaya */
+      const beam = new T.Mesh(new T.CylinderGeometry(R0 * 0.9, R0 * 0.95, 13, 28, 1, true), new T.MeshBasicMaterial({
+        map: beamTex,
+        color: col,
+        transparent: true,
+        opacity: 0.34,
+        blending: T.AdditiveBlending,
+        depthWrite: false,
+        side: 2,
+        fog: false
+      }));
+      beam.position.y = 6.7;
+      beam.renderOrder = 3;
+      /* empat tiang penanda di tepi */
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * 6.2832 + Math.PI / 4;
+        const post = new T.Mesh(new T.CylinderGeometry(0.16, 0.22, 1.5, 6), new T.MeshLambertMaterial({
+          color: 0x8896a2
+        }));
+        post.position.set(Math.cos(a) * R0 * 1.18, 0.8, Math.sin(a) * R0 * 1.18);
+        const tip = new T.Mesh(new T.OctahedronGeometry(0.26, 0), new T.MeshBasicMaterial({
+          color: col,
+          fog: false
+        }));
+        tip.position.set(post.position.x, 1.8, post.position.z);
+        grp.add(post, tip);
+        PADS.push({
+          tip,
+          ph: i
+        });
+      }
+      grp.add(disc, ring, beam);
+      G.add(grp);
+      PADS.push({
+        ring,
+        beam,
+        sd
+      });
+    });
+  }
+
+  /* =================================================================
      BURUNG PUTIH
      ================================================================= */
   const BIRDS = [];
@@ -1173,6 +1436,18 @@
         b.m.rotation.z = Math.sin(t * 6 + b.ph) * 0.35;
         b.m.rotation.x = 0;
       }
+      if (ELY2.crystals) ELY2.crystals.forEach((c) => {
+        c.m.position.y = 9.4 + Math.sin(t * 1.3 + c.ph) * 0.35;
+        c.m.rotation.y = t * 0.9 + c.ph;
+        c.sp.position.y = c.m.position.y;
+        c.sp.material.opacity = 0.55 + 0.18 * Math.sin(t * 3 + c.ph);
+      });
+      PADS.forEach((p) => {
+        if (p.ring) {
+          p.ring.rotation.z = t * 0.5 * p.sd;
+          p.beam.material.opacity = (ELY.fight ? 0.3 : 0.16) + 0.06 * Math.sin(t * 3 + p.sd);
+        } else p.tip.position.y = 1.8 + 0.12 * Math.sin(t * 2.4 + p.ph);
+      });
       const w = ELY.atm;
       if (w > 0.01) {
         sc.fog.near += (52 - sc.fog.near) * w;

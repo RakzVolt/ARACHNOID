@@ -63,18 +63,16 @@
   .pvw i{width:14px;height:14px;border:3px solid #ffd24a;border-right-color:transparent;border-radius:50%;animation:pvSp .8s linear infinite}
   @keyframes pvSp{to{transform:rotate(360deg)}}
   .pvw button{border:0;padding:6px 10px;background:#6a2630;color:#ffc2c8;font:inherit;cursor:pointer}
-  #pvh{position:fixed;left:50%;top:calc(92px + var(--sa,0px));transform:translateX(-50%);z-index:12;width:min(440px,50vw);display:none;pointer-events:none;font-family:var(--fd,"Bungee"),sans-serif}
+  #pvh{position:fixed;left:50%;top:calc(62px + var(--sa,0px));transform:translateX(-50%);z-index:12;display:none;pointer-events:none;text-align:center;font-family:var(--fd,"Bungee"),sans-serif}
   body.pvp #pvh{display:block}
-  #pvh .row{display:flex;align-items:flex-start;gap:8px}
-  #pvh .sd{flex:1;min-width:0}
-  #pvh .nm{font-size:11px;letter-spacing:.05em;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #pvh .sd.r .nm{text-align:right}
-  #pvh .bar{height:14px;margin-top:2px;background:rgba(0,0,0,.65);border:2px solid #0a1428;transform:skewX(-14deg);overflow:hidden}
-  #pvh .bar b{display:block;height:100%;width:100%;transition:width .18s;background:linear-gradient(#b8ff7a,#38c850)}
-  #pvh .sd.r .bar b{background:linear-gradient(#ffb0a0,#e83a40);margin-left:auto}
-  #pvh .tm{width:64px;text-align:center;font-size:20px;color:#ffe27a;text-shadow:0 2px 0 #000;line-height:1}
-  #pvh .tm small{display:block;font-size:9px;color:#9fc0ff;margin-top:3px}
-  #pvh .sr{display:block;margin:5px auto 0;pointer-events:auto;border:0;padding:5px 12px;background:rgba(106,38,48,.85);color:#ffc2c8;font:400 10px/1 var(--fd,"Bungee"),sans-serif;letter-spacing:.06em;cursor:pointer;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+  #pvh .tm{font-size:28px;line-height:1;color:#ffe27a;-webkit-text-stroke:5px #1a0c47;paint-order:stroke;text-shadow:0 3px 0 rgba(0,0,0,.55)}
+  #pvh .tm small{display:block;font-size:9px;color:#b8d0ff;margin-top:4px;letter-spacing:.1em;-webkit-text-stroke:3px #1a0c47;paint-order:stroke}
+  #pvh .sr{display:block;margin:6px auto 0;pointer-events:auto;border:0;padding:5px 12px;background:rgba(106,38,48,.85);color:#ffc2c8;font:400 10px/1 var(--fd,"Bungee"),sans-serif;letter-spacing:.06em;cursor:pointer;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+  body.pvp .mp-mini,body.pvp #tod{display:none !important}
+  #pvr{position:absolute;display:none;width:236px;height:98px;z-index:6;pointer-events:none;transform:scaleX(-1)}
+  body.pvp #pvr{display:block}
+  #pvr .nmb,#pvr .hpl{transform:scaleX(-1)}
+  #pvr .hpn{transform:translateY(-50%) scaleX(-1)}
   #pvc{position:fixed;inset:0;z-index:13;display:none;align-items:center;justify-content:center;pointer-events:none;font:400 min(30vw,150px)/1 var(--fd,"Bungee"),sans-serif;color:#fff;text-shadow:0 6px 0 #1c3a8a,0 0 30px rgba(120,200,255,.8)}
   #pvc.on{display:flex}
   #pvc.go{font-size:min(14vw,72px);color:#ffe27a;text-shadow:0 5px 0 #7a4c06,0 0 30px rgba(255,210,90,.9)}
@@ -97,7 +95,7 @@
   };
   const hud = mkEl("div");
   hud.id = "pvh";
-  hud.innerHTML = '<div class="row"><div class="sd"><div class="nm" id="pvn1"></div><div class="bar"><b id="pvb1"></b></div></div><div class="tm"><span id="pvt">90</span><small>DETIK</small></div><div class="sd r"><div class="nm" id="pvn2"></div><div class="bar"><b id="pvb2"></b></div></div></div>';
+  hud.innerHTML = '<div class="tm"><span id="pvt">90</span><small>DETIK</small></div>';
   const surBtn = mkEl("button", "sr", "Menyerah");
   hud.append(surBtn);
   const cdBox = mkEl("div");
@@ -395,6 +393,53 @@
     return e;
   }
 
+  /* kartu HP lawan: salinan HP bar pemain yang dicerminkan ke kanan, isinya cairan */
+  let card = null,
+    eL = null,
+    eP = null;
+  const oppHp = () => {
+    const o = F && PEERS.get(F.id);
+    return o ? clamp(o.hp, 0, 1) : 1;
+  };
+
+  function mkCard(name) {
+    const src = document.querySelector("#hud .chip.hp.gp"),
+      hd = document.getElementById("hud");
+    if (!src || !hd) return;
+    if (eL) eL.destroy();
+    if (card) card.remove();
+    const w = mkEl("div");
+    w.id = "pvr";
+    const c = src.cloneNode(true);
+    c.querySelectorAll("[id]").forEach((e) => e.removeAttribute("id"));
+    c.querySelectorAll(".hpl-cv,.gcoin").forEach((e) => e.remove());
+    const o = PEERS.get(F.id),
+      sk = o && o.s != null ? o.s : 0,
+      nm = c.querySelector(".nmb span");
+    eP = c.querySelector(".hpn");
+    if (nm) nm.innerHTML = window.ARN ? ARN.html(name, sk) : "";
+    if (nm && !window.ARN) nm.textContent = name;
+    try {
+      c.querySelector(".hw").style.setProperty("--gl", SK[sk].g);
+      const av = c.querySelector(".hp-av-img");
+      av.textContent = "";
+      delete av.dataset.pv;
+      if (window.arPvImg) av.append(arPvImg("p" + sk));
+    } catch (e) {}
+    w.append(c);
+    hd.append(w);
+    card = w;
+    const r = src.getBoundingClientRect(),
+      hr = hd.getBoundingClientRect();
+    w.style.top = r.top - hr.top + "px";
+    w.style.right = r.left - hr.left + "px";
+    eL = HPL.make(c.querySelector(".hpt"), {
+      get: oppHp,
+      col: "red"
+    });
+    eL.v = eL.gh = eL.tg = oppHp();
+  }
+
   function begin(id, r, stake, name) {
     closeModal();
     closeAsk();
@@ -440,8 +485,7 @@
     document.body.classList.add("pvp");
     ELY.setFight(1);
     F.e = makeProxy();
-    $p("pvn1").textContent = S.nick || "Kamu";
-    $p("pvn2").textContent = name;
+    mkCard(name);
     bn("Arena Elysium", "Bersiap duel melawan " + name);
     presence();
     F.pt = setInterval(() => {
@@ -752,8 +796,7 @@
       F.hud = t;
       const mine = clamp(P.hp / P.mhp, 0, 1),
         theirs = opp ? clamp(opp.hp, 0, 1) : 1;
-      $p("pvb1").style.width = mine * 100 + "%";
-      $p("pvb2").style.width = theirs * 100 + "%";
+      if (eP) eP.textContent = Math.ceil(theirs * 100) + "%";
       $p("pvt").textContent = F.go ? Math.max(0, Math.ceil((F.endAt - t) / 1000)) : DUR / 1000;
     }
   }
