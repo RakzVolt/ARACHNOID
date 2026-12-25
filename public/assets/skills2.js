@@ -2280,12 +2280,19 @@
   const SEL = ["all", "all", "all"];
   const css = document.createElement("style");
   css.textContent = `
-.sk2bar{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.sk2bar::-webkit-scrollbar{display:none}
-.sk2c{flex:0 0 auto;display:flex;align-items:center;gap:5px;font:700 11px/1 var(--gfb,system-ui);color:#d8dcff;background:rgba(0,0,0,.35);border:2px solid #3a3aa8;border-radius:999px;padding:5px 10px 5px 8px;cursor:pointer;white-space:nowrap}
-.sk2c i{width:9px;height:9px;border-radius:50%;background:var(--cc);box-shadow:0 0 6px var(--cc)}
-.sk2c.on{background:linear-gradient(180deg,#4a4ad0,#2a2a98);border-color:#fff3b0;color:#fff;box-shadow:0 0 0 2px #ffd23f}
-.sk2c b{font-weight:700;opacity:.65;font-size:10px}
+.sk2bar{position:relative;z-index:6;padding:2px 2px 8px;max-width:340px}
+.sk2bar.open{z-index:40}
+.sk2dd,.sk2opt{display:flex;align-items:center;gap:9px;width:100%;min-height:44px;padding:0 12px;font:700 13px/1 var(--gfb,system-ui);color:#d8dcff;background:#1c1f45;border:2px solid #3a3aa8;cursor:pointer;text-align:left}
+.sk2dd i,.sk2opt i{flex:0 0 auto;width:11px;height:11px;transform:rotate(45deg);background:var(--cc)}
+.sk2dd span,.sk2opt span{flex:1}
+.sk2dd b,.sk2opt b{font-weight:700;opacity:.7;font-size:12px}
+.sk2dd em{width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 0 0 4px;transition:transform .12s ease-out}
+.sk2bar.open .sk2dd em{transform:rotate(225deg);margin-top:4px}
+.sk2list{display:none;position:absolute;left:2px;right:2px;top:46px;max-height:232px;overflow-y:auto;overscroll-behavior:contain;background:#12142f;border:2px solid #3a3aa8;box-shadow:0 10px 24px rgba(0,0,0,.55)}
+.sk2bar.open .sk2list{display:block}
+.sk2opt{border-width:0 0 1px}
+.sk2opt[aria-selected=true]{background:#2a2a98;color:#fff}
+.sk2dd:focus-visible,.sk2opt:focus-visible{outline:2px solid #ffd23f;outline-offset:-2px}
 .sk2h{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:6px 2px 0;font:800 12px/1 var(--gfd,system-ui);letter-spacing:.08em;color:var(--cc);text-transform:uppercase}
 .sk2h::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,var(--cc),transparent);opacity:.5}
 .sk2h i{width:10px;height:10px;transform:rotate(45deg);background:var(--cc);box-shadow:0 0 8px var(--cc)}
@@ -2344,24 +2351,73 @@
         box.parentNode.insertBefore(bar, box);
       }
       bar.textContent = "";
-      const mk = (k, n, c, cnt) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "sk2c" + (cur == k ? " on" : "");
-        b.style.setProperty("--cc", c);
-        b.innerHTML = "<i></i>" + n + " <b>" + cnt + "</b>";
-        b.onclick = (e) => {
+      bar.classList.remove("open");
+      const items = [["all", "Semua kategori", "#c9ced6", meta.length]];
+      CATS.forEach((c) => counts[c.k] && items.push([c.k, c.n, c.c, counts[c.k]]));
+      const face = (el, n, c, cnt) => {
+        el.type = "button";
+        el.style.setProperty("--cc", c);
+        el.innerHTML = "<i></i><span>" + n + "</span><b>" + cnt + "</b>";
+      };
+      const now = items.find((x) => x[0] == cur) || items[0];
+      const head = document.createElement("button");
+      face(head, now[1], now[2], now[3]);
+      head.appendChild(document.createElement("em"));
+      head.className = "sk2dd";
+      head.setAttribute("aria-haspopup", "listbox");
+      head.setAttribute("aria-expanded", "false");
+      const list = document.createElement("div");
+      list.className = "sk2list";
+      list.setAttribute("role", "listbox");
+      const host = bar;
+      const toggle = (open) => {
+        document.querySelectorAll(".sk2bar.open").forEach((o) => o !== host && o.classList.remove("open"));
+        host.classList.toggle("open", open);
+        head.setAttribute("aria-expanded", open ? "true" : "false");
+      };
+      head.onclick = (e) => {
+        e.stopPropagation();
+        toggle(!host.classList.contains("open"));
+      };
+      items.forEach(([k, n, c, cnt]) => {
+        const o = document.createElement("button");
+        face(o, n, c, cnt);
+        o.className = "sk2opt";
+        o.setAttribute("role", "option");
+        o.setAttribute("aria-selected", cur == k ? "true" : "false");
+        o.onclick = (e) => {
           e.stopPropagation();
+          toggle(false);
           SEL[i] = k;
           box.dataset.sk2 = "";
           rebuildSlot(i);
         };
-        return b;
+        list.appendChild(o);
+      });
+      host.onkeydown = (e) => {
+        if (!host.classList.contains("open")) return;
+        const opts = [...list.children];
+        const at = opts.indexOf(document.activeElement);
+        if (e.key == "Escape") {
+          e.stopPropagation();
+          toggle(false);
+          head.focus();
+        } else if (e.key == "ArrowDown" || e.key == "ArrowUp") {
+          e.preventDefault();
+          const d = e.key == "ArrowDown" ? 1 : -1;
+          opts[at < 0 ? 0 : (at + d + opts.length) % opts.length].focus();
+        }
       };
-      bar.appendChild(mk("all", "Semua", "#ffffff", meta.length));
-      CATS.forEach((c) => counts[c.k] && bar.appendChild(mk(c.k, c.n, c.c, counts[c.k])));
+      bar.appendChild(head);
+      bar.appendChild(list);
     });
   }
+  /* sentuhan di luar menu menutupnya */
+  document.addEventListener("pointerdown", (e) => {
+    document.querySelectorAll(".sk2bar.open").forEach((o) => {
+      if (!o.contains(e.target)) o.classList.remove("open");
+    });
+  }, true);
   /* render ulang hanya dengan memanggil render menu yang ada */
   function rebuildSlot() {
     try {

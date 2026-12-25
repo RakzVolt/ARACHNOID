@@ -1712,7 +1712,7 @@
     wall.visible = !!on;
   };
   ELY.spawnPoint = (side) => ({
-    x: AX + (side ? -1 : 1) * 11,
+    x: AX + (side ? -1 : 1) * 15,
     z: AZ
   });
 })();

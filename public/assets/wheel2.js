@@ -437,7 +437,7 @@
     crate.id = "wcrate";
     crate.innerHTML =
       '<div class="wc-dim"></div><div class="wc-fade"></div><div class="wc-rays"></div><canvas class="wc-fx"></canvas>' +
-      '<div class="wc-stage"><div class="wc-bt"></div><div class="wc-track"><div class="wc-reel"></div><i class="wc-sel"></i><i class="wc-ar t"></i><i class="wc-ar b"></i></div><button class="wc-bclaim" type="button">CLAIM</button></div>' +
+      '<div class="wc-stage"><div class="wc-bt"></div><div class="wc-track"><i class="wc-speed"></i><div class="wc-reel"></div><i class="wc-sel"></i><i class="wc-ar l"></i><i class="wc-ar r"></i><i class="wc-rail l"></i><i class="wc-rail r"></i><i class="wc-ring"></i><i class="wc-meter"><u></u></i></div><button class="wc-bclaim" type="button">CLAIM</button></div>' +
       '<div class="wc-plate"><div class="wc-crest"></div><div class="wc-info"><div class="wc-lab"></div><div class="wc-name"></div><div class="wc-chips"></div></div><button class="wc-claim" type="button">TERIMA</button></div>' +
       '<div class="wc-flash"></div><button class="wc-skip" type="button">Lewati ›</button>';
     document.body.appendChild(crate);
@@ -928,7 +928,6 @@
       win = $(".wc-track", crate),
       sel = $(".wc-sel", crate);
     reel.textContent = "";
-    reel.style.transition = "none";
     $(".wc-bt", crate).textContent = d.kind == "k" ? "PETI SKIN" : "PETI SKILL";
     const bcl = $(".wc-bclaim", crate);
     bcl.classList.remove("rd");
@@ -948,18 +947,55 @@
     fxStart(sp, rt);
     requestAnimationFrame(() => crate.classList.add("show"));
     ARW.play("ui_open", 0.7);
-    let winW = 600,
-      cw = 100,
-      step = 110;
+    /* drum tegak: posisi dihitung dalam satuan kartu, kartu jatuh dari atas ke bawah */
+    let rowH = 80,
+      pos = 0;
+    const track = win;
     const measure = () => {
-      winW = win.clientWidth || 600;
-      cw = cards[0].offsetWidth || 100;
-      step = cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : cw * 1.1;
+      rowH = cards[0].offsetHeight || 80;
     };
-    const centerY = (i) => i * step + cw / 2 - winW / 2;
-    const jit = rnd(-0.3, 0.3) * step;
+    let winLo = 0,
+      winHi = -1;
+    const lay = (p, spd) => {
+      pos = p;
+      const R3 = rowH * 2.5,
+        STEPA = 0.46,
+        stretch = 1 + Math.min(0.22, (spd || 0) * 0.012);
+      const ci = Math.round(p);
+      const lo = Math.max(0, ci - 5),
+        hi = Math.min(cards.length - 1, ci + 5);
+      /* baris yang keluar jendela harus disembunyikan, kalau tidak sisanya menumpuk saat putaran cepat */
+      for (let i = winLo; i <= winHi; i++)
+        if (i < lo || i > hi) cards[i].style.visibility = "hidden";
+      winLo = lo;
+      winHi = hi;
+      for (let i = lo; i <= hi; i++) {
+        const k = p - i,
+          a = k * STEPA,
+          c = cards[i];
+        if (Math.abs(k) > 3.4) {
+          c.style.visibility = "hidden";
+          continue;
+        }
+        const f = Math.max(0, 1 - Math.abs(k));
+        c.style.visibility = "visible";
+        c.style.opacity = Math.max(0, 1 - Math.pow(Math.abs(k) / 3.3, 2)).toFixed(3);
+        c.style.transform = "translate(-50%,-50%) translateY(" + (R3 * Math.sin(a)).toFixed(1) + "px) translateZ(" + (R3 * (Math.cos(a) - 1) + f * f * 34).toFixed(1) + "px) rotateX(" + (-a).toFixed(3) + "rad) scale(" + (0.9 + 0.16 * f * f).toFixed(3) + "," + ((0.9 + 0.16 * f * f) * stretch).toFixed(3) + ")";
+        c.style.zIndex = String(100 - Math.round(Math.abs(k) * 10));
+        c.classList.toggle("mid", Math.abs(k) < 0.5);
+      }
+      return ci;
+    };
+    cards.forEach((c) => (c.style.visibility = "hidden"));
+    measure();
+    const S0 = 3;
+    lay(S0, 0);
+    track.classList.remove("won", "spin");
+    const meter = $(".wc-meter u", crate);
+    meter.style.transform = "scaleY(0)";
+    const jit = rnd(-0.34, 0.34);
     const dur = 4600 + rt * 420,
-      t0 = performance.now() + 500;
+      t0 = performance.now() + 700;
     let revd = 0,
       lastI = -1,
       done = 0,
@@ -971,31 +1007,24 @@
       if (on) nm.innerHTML = nameHTML(c._d) + (c._d.kind == "s" ? ' <small style="font-size:.72em;color:#cfe">Lv ' + c._d.lv + "</small>" : "");
       else nm.textContent = baseName(c._d) + (c._d.kind == "s" ? " · Lv " + c._d.lv : "");
     };
-    const lay = (x) => {
-      const mid = x + winW / 2,
-        ci = Math.round((mid - cw / 2) / step);
-      for (let i = Math.max(0, ci - 4); i <= Math.min(cards.length - 1, ci + 4); i++) {
-        const d = (i * step + cw / 2 - mid) / step,
-          f = Math.max(0, 1 - Math.abs(d)),
-          c = cards[i].style;
-        c.setProperty("--s", (0.66 + 0.46 * f * f).toFixed(3));
-        c.setProperty("--o", (0.4 + 0.6 * f).toFixed(3));
-        c.setProperty("--ry", (-clamp(d, -2, 2) * 22).toFixed(1) + "deg");
-      }
-      return ci;
-    };
-    measure();
-    reel.style.transform = "translateX(" + -centerY(0) + "px)";
-    lay(centerY(0));
 
     function fin() {
       if (done) return;
       done = 1;
       measure();
-      reel.style.transition = "transform .45s cubic-bezier(.2,1.5,.35,1)";
-      const fx0 = centerY(FIN);
-      reel.style.transform = "translateX(" + -fx0 + "px)";
-      lay(fx0);
+      /* pantulan akhir: meleset sedikit lalu mengunci */
+      const from = pos,
+        s0 = performance.now();
+      (function settle(now) {
+        const k = clamp((now - s0) / 560, 0, 1),
+          c1 = 2.6,
+          e = 1 + (c1 + 1) * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2);
+        lay(from + (FIN - from) * e, 0);
+        if (k < 1) requestAnimationFrame(settle);
+      })(s0);
+      meter.style.transform = "scaleY(1)";
+      track.classList.remove("spin");
+      track.classList.add("won");
       bcl.classList.add("rd");
       cards[FIN].classList.add("hit");
       shine(prevNm, 0);
@@ -1024,18 +1053,21 @@
         }, 1500);
       };
       bcl.onclick = goRev;
-      setTimeout(goRev, 1900);
+      setTimeout(goRev, 2000);
       if (onDone) onDone();
     }
-    let ci0 = -1;
 
     function step_(now) {
       if (!crate.classList.contains("on") || done) return;
       const k = clamp((now - t0) / dur, 0, 1),
         e = 1 - Math.pow(1 - k, 4);
-      const x = (centerY(FIN) + jit) * e + centerY(0) * (1 - e);
-      reel.style.transform = "translateX(" + -x + "px)";
-      const ci = lay(x);
+      /* sebelum berangkat drum ditarik sedikit ke belakang */
+      const wind = now < t0 ? -0.45 * Math.sin(clamp(1 - (t0 - now) / 450, 0, 1) * Math.PI) : 0;
+      const p = S0 + (FIN + jit - S0) * e + wind;
+      const spd = ((FIN - S0) * 4 * Math.pow(1 - k, 3)) / (dur / 1000);
+      const ci = lay(p, k > 0 ? spd : 0);
+      track.classList.toggle("spin", k > 0 && spd > 5);
+      meter.style.transform = "scaleY(" + e.toFixed(3) + ")";
       if (ci != lastI) {
         lastI = ci;
         sel.classList.remove("tk");

@@ -1,0 +1,175 @@
+/* ARACHNOID - tema "Sirkuit 3D".
+   Acuan: foto tombol dari pemain (muka tombol berwarna, tepi terang, bibir bawah gelap) dan menu game balap.
+   Bentuk: persegi membulat bersisi tegak. Tidak ada sisi miring.
+   Peran warna: oranye = aksi utama, hijau = bersama pemain lain, biru = navigasi, merah = tutup atau batal. */
+@font-face{font-family:Sirkuit;src:url(fonts/titillium-600-normal.woff2) format("woff2");font-weight:500 600;font-display:swap}
+@font-face{font-family:Sirkuit;src:url(fonts/titillium-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Sirkuit;src:url(fonts/titillium-700-italic.woff2) format("woff2");font-weight:700;font-style:italic;font-display:swap}
+@font-face{font-family:Sirkuit;src:url(fonts/titillium-900-normal.woff2) format("woff2");font-weight:800 900;font-display:swap}
+
+:root{--ui:Sirkuit,"Chakra Petch",system-ui,sans-serif;--navy0:#071421;--navy1:#0b1d31;--navy2:#12304c;--line:#57748f;--ink:#f4f8fc;--mut:#a7bbcd}
+
+/* ===== dasar tombol 3D: --f muka, --r tepi, --l bibir bawah, --d tebal bibir ===== */
+html body :is(#pz .pzc button[id],#hub .hub-box button,#mp .soc-box button,#mp .mp-gchat button,#mp .mp-ask button,#mp .mp-mode button,.acc-card button,#pvc button,#pvres button,#pvh button,#menu #go,#wcrate .wc-claim,#wcrate .wc-bclaim,#wcrate .wc-skip,#wskip,#wprompt,#hud #bm,#mp .mp-soc,#mp .mp-gc,#mp .mp-nav button,#em button#eb,#ew button,button.btn,.pv-screen button){
+  --f:#1f6b93;--r:#7db2cf;--l:#0f3b55;--d:5px;
+  background:linear-gradient(110deg,transparent 38%,rgba(255,255,255,.34) 48%,transparent 58%) 130% 0/260% 100% no-repeat,
+    linear-gradient(180deg,color-mix(in srgb,var(--f) 80%,#fff) 0,var(--f) 46%,color-mix(in srgb,var(--f) 90%,#000) 100%)!important;
+  border:2px solid var(--r)!important;outline:0;border-radius:14px!important;clip-path:none!important;
+  box-shadow:0 var(--d) 0 var(--l),0 calc(var(--d) + 5px) 12px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.4)!important;
+  color:#fff!important;text-shadow:0 2px 0 rgba(0,0,0,.3)!important;font-family:var(--ui)!important;font-weight:800!important;
+  text-transform:uppercase;letter-spacing:.07em;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:translate .12s cubic-bezier(.3,1.6,.5,1),box-shadow .12s,filter .15s,outline-color .15s!important}
+html body :is(#pz .pzc button[id],#hub .hub-box button,#mp .soc-box button,#mp .mp-gchat button,#mp .mp-ask button,#mp .mp-mode button,.acc-card button,#pvc button,#pvres button,#pvh button,#menu #go,#wcrate .wc-claim,#wcrate .wc-bclaim,#wskip,#wprompt,#hud #bm,#mp .mp-soc,#mp .mp-gc,#mp .mp-nav button,#em button#eb,#ew button,button.btn,.pv-screen button):active{
+  translate:0 calc(var(--d) - 1px)!important;box-shadow:0 1px 0 var(--l),0 3px 6px rgba(0,0,0,.35),inset 0 2px 5px rgba(0,0,0,.25)!important;filter:brightness(1.12)}
+html body button:focus-visible{outline:3px solid #fff!important;outline-offset:2px!important}
+html body button:disabled{cursor:not-allowed}
+
+/* hover (mouse): terangkat, bingkai putih-merah muda ala menu balap, kilau menyapu */
+@media (hover:hover) and (pointer:fine){
+  html body :is(#pz .pzc button[id],#hub .hub-box button,#mp .soc-box button,#mp .mp-gchat button,#mp .mp-ask button,#mp .mp-mode button,.acc-card button,#pvc button,#pvres button,#pvh button,#menu #go,#wcrate .wc-claim,#wcrate .wc-bclaim,#wskip,#wprompt,#hud #bm,#mp .mp-soc,#mp .mp-gc,#mp .mp-nav button,#em button#eb,#ew button,button.btn,.pv-screen button):hover:not(:disabled):not(.off){
+    translate:0 -3px;box-shadow:0 calc(var(--d) + 3px) 0 var(--l),0 calc(var(--d) + 14px) 22px rgba(0,0,0,.45),0 0 0 3px #fff,0 0 0 6px #ff2e7e,inset 0 1px 0 rgba(255,255,255,.5)!important;
+    filter:brightness(1.1) saturate(1.1);animation:uiShine .7s ease-out}
+}
+@keyframes uiShine{from{background-position:130% 0,0 0}to{background-position:-30% 0,0 0}}
+html body :is(#pz .pzc button[id],#hub .hub-box button,button.btn,#mp .mp-nav button) :is(span,b,small,i){color:inherit!important;text-shadow:inherit!important}
+html body :is(#pz .pzc button[id],#hud #bm,#mp .mp-soc,#mp .mp-gc,#hub .hub-tabs button,#mp .soc-send button) svg{color:#fff!important;filter:drop-shadow(0 2px 0 rgba(0,0,0,.3))!important}
+
+/* ===== peran warna ===== */
+html body #pz .pzc button#pzr,html body #menu #go,html body #hub .hub-box .hub-tabs button.on,html body #hub .hub-box button.btn:not(.off):not(.on),
+html body #mp .soc-send button.mp-b,html body #mp .mp-nav button,html body #wprompt,html body button.sk2dd,html body #hub .hub-box button.sk2dd,
+html body #wcrate .wc-claim,html body #wcrate .wc-bclaim.rd{--f:#ee8a12;--r:#ffc178;--l:#8a4804}
+html body #pz .pzc button#pzm,html body #pz .pzc button#pzt,html body #mp .mp-ask button:first-of-type,html body #pvc button.go,html body #pvc .pvr .go,html body .pvr button.go,
+html body #mp .soc-box button.ok,html body #mp .soc-box button.inv,html body #hub .hub-box button.sgt.st-on{--f:#1f9c5f;--r:#7bd9a9;--l:#0d5633}
+html body #hub .hub-box button.hx,html body #mp .mp-gchat button.soc-x,html body #mp .mp-social button.soc-x,html body .acc-card button.soc-x,
+html body #mp .mp-ask button:last-of-type,html body #pvc button.no,html body .pvr button:not(.go):last-child,html body #pvh button{--f:#d23a46;--r:#ff9aa2;--l:#741019}
+html body #hub .hub-box button.btn.off,html body button:disabled{--f:#43556a;--r:#7e93a8;--l:#22303f;color:#c4d2df!important}
+html body #wcrate .wc-bclaim:not(.rd),html body #wcrate .wc-skip,html body #wskip{--f:#3b5166;--r:#8ea6bd;--l:#1f2d3b}
+
+/* ===== panel ===== */
+html body.play #pz.pz,html body.play #pz{background:rgba(4,12,22,.8)!important;backdrop-filter:none!important}
+html body :is(#pz .pzc,#hub .hub-box,#mp .mp-social .soc-box,#mp .mp-gchat,#mp .mp-ask,#mp .mp-mode>div,.acc-card,#pvc>div,#pvres>div){
+  background:radial-gradient(rgba(125,178,207,.11) 1px,transparent 1.6px) 0 0/14px 14px,linear-gradient(180deg,#143655 0,var(--navy1) 46%,#081626 100%)!important;
+  border:3px solid var(--line)!important;outline:0!important;border-radius:22px!important;clip-path:none!important;color:var(--ink)!important;
+  box-shadow:0 8px 0 #050d17,0 18px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.18)!important;font-family:var(--ui)!important}
+html body #hub .hub-box{box-shadow:0 0 0 0 #000,inset 0 1px 0 rgba(255,255,255,.18)!important;border-radius:18px!important}
+html body #hub .hub-tabs,html body #hub .hub-body{background:transparent!important;border-color:rgba(87,116,143,.45)!important}
+html body :is(#pz .pzc b,#hub h2,#hub h3,.soc-head b,.gc-head b){color:#fff!important;font-family:var(--ui)!important;font-weight:900!important;font-style:italic;text-transform:uppercase;letter-spacing:.06em;text-shadow:0 3px 0 #050d17!important}
+html body #pz .pzc>span{color:var(--mut)!important;font-family:var(--ui)}
+html body #pz .pzc button[id]{min-height:48px}
+html body #mp .soc-head,html body #mp .mp-gchat .gc-head{background:linear-gradient(180deg,#1f6b93,#154a6a)!important;border-bottom:3px solid #0a2a40!important;border-radius:14px 14px 0 0}
+html body #mp .soc-box>*,html body #mp .mp-gchat>*{font-family:var(--ui)!important}
+html body #mp .soc-box :is(.soc-col,.soc-main,.soc-side,.soc-team,.soc-chat){background-image:none!important}
+
+/* tab samping hub */
+html body #hub .hub-box .hub-tabs button{border-radius:13px!important;--d:4px;font-size:10px!important;min-height:40px}
+html body #hub .hub-box button.hx{border-radius:50%!important;min-width:44px;min-height:44px;--d:4px}
+html body #mp :is(.mp-gchat,.mp-social) button.soc-x{min-width:44px;min-height:40px;--d:4px;border-radius:12px!important}
+html body #mp .soc-quick button{min-height:38px;border-radius:12px!important;--d:4px;font-size:10px!important}
+html body #mp .soc-send button.mp-b{min-width:48px;min-height:42px}
+
+/* kartu pilihan (skin, skill) */
+html body #hub .hub-box #pc button.card,html body #hub .hub-box button.vc,html body #hub .hub-box #pc .slot{
+  --f:#163652;--r:#4f7391;--l:#081a2a;--d:5px;border-radius:16px!important;text-transform:none}
+html body #hub .hub-box button.vc.on,html body #hub .hub-box #pc button.card:not(.lk){--r:#ffb14a;--l:#8a4804;--f:#1b4566}
+html body #hub .hub-box button.vc.on{box-shadow:0 5px 0 #8a4804,0 0 0 3px rgba(255,160,46,.45),0 8px 18px rgba(0,0,0,.45)!important}
+html body #hub .hub-box button.sk2opt{--d:0px;border-radius:0!important;border-width:0 0 1px!important;min-height:44px;box-shadow:none!important;--f:#112c46;--r:#2b4a66}
+html body #hub .hub-box button.sk2opt[aria-selected="true"]{--f:#ee8a12;--r:#ffc178}
+html body #hub .sk2list{background:var(--navy1)!important;border:3px solid var(--line)!important;border-radius:16px!important;box-shadow:0 8px 0 #050d17,0 16px 30px rgba(0,0,0,.55)!important;overflow-x:hidden}
+html body #hub .hd .chip{background:linear-gradient(180deg,#1b4264,#0e2740)!important;border:2px solid var(--line)!important;border-radius:999px!important;clip-path:none!important;box-shadow:0 4px 0 #050f1b!important;color:#fff!important;font-family:var(--ui)!important;font-weight:800}
+
+/* baris pengaturan dan akun */
+html body #hub .hub-set :is(label,button){background:linear-gradient(180deg,#17405f,#102c47)!important;border:2px solid var(--line)!important;border-radius:14px!important;box-shadow:0 5px 0 #06121f!important;font-family:var(--ui)!important}
+html body #hub .hub-set button.sgt.st-on{background:linear-gradient(180deg,#1b6c55,#124536)!important;border-color:#64c99a!important;box-shadow:0 5px 0 #08301f!important}
+html body #hub .hub-set .sgp{background:linear-gradient(180deg,#ffa62e,#e07c06)!important;border:2px solid #ffd093!important;border-radius:10px!important;box-shadow:0 3px 0 #8a4804;color:#fff!important}
+html body #hub .hub-set .sgi{background:#ffa62e!important;border-radius:5px!important;clip-path:none!important;transform:none!important;box-shadow:0 3px 0 #8a4804!important}
+
+/* isian formulir: cekung 3D */
+html body :is(#mp .soc-send input,#mp .soc-nick input,#hub input,.acc-card input,.acc-card select,#pvc input){
+  background:linear-gradient(180deg,#040c16,#0a1b2d)!important;border:2px solid var(--line)!important;border-radius:13px!important;clip-path:none!important;
+  color:#fff!important;font-family:var(--ui)!important;box-shadow:inset 0 4px 8px rgba(0,0,0,.55),0 2px 0 rgba(255,255,255,.1)!important}
+html body :is(#mp .soc-send input,#mp .soc-nick input,#hub input,.acc-card input):focus{border-color:#ffb14a!important;outline:0!important;box-shadow:inset 0 4px 8px rgba(0,0,0,.55),0 0 0 3px rgba(255,160,46,.4)!important}
+html body #mp .soc-log{background:#061221!important;border:2px solid #23415c!important;border-radius:14px!important;box-shadow:inset 0 4px 10px rgba(0,0,0,.45)!important}
+
+/* ===== HUD ===== */
+html body #hud .top #bm,html body #mp .mp-soc,html body #mp .mp-gc{min-width:44px;min-height:44px;--d:4px;border-radius:13px!important}
+html body #hud .chip.hp.gp{font-family:var(--ui)}
+html body #hud .chip.hp.gp :is(.dia,.gpa){border-radius:24px!important;clip-path:none!important;transform:none!important;background:linear-gradient(180deg,#2a7ba6,#123b57)!important;border:4px solid #8cc0dc!important;box-shadow:0 8px 0 #0a2a40!important}
+html body #hud .chip.hp.gp .pop{border-radius:20px!important;clip-path:none!important}
+html body #hud .chip.hp.gp .gpn{background:linear-gradient(180deg,#1b4a6e,#0e2a44)!important;border:2px solid #6f9bbb!important;border-radius:10px!important;clip-path:none!important;transform:none;box-shadow:0 5px 0 #071726!important;color:#fff!important;font-family:var(--ui)!important;font-weight:800}
+html body #hud .chip.hp.gp .gcoin{border-radius:999px!important;clip-path:none!important}
+
+/* joystick bundar */
+html body #hud #jb,html body #jb{background:radial-gradient(closest-side,rgba(9,26,42,.34) 0 60%,rgba(27,74,110,.82) 62% 90%,rgba(140,192,220,.95) 91% 96%,transparent 97%)!important;border:0!important;border-radius:50%!important;clip-path:none!important;box-shadow:0 7px 0 rgba(6,22,36,.55)!important}
+html body #jb::after{content:"";position:absolute;inset:7%;border-radius:50%;pointer-events:none;background:conic-gradient(from -5deg,#ffa62e 0 10deg,transparent 0 90deg,#ffa62e 0 100deg,transparent 0 180deg,#ffa62e 0 190deg,transparent 0 270deg,#ffa62e 0 280deg,transparent 0);-webkit-mask:radial-gradient(closest-side,transparent 84%,#000 85%);mask:radial-gradient(closest-side,transparent 84%,#000 85%)}
+html body #hud #jk{border:3px solid #ffd093!important;border-radius:50%!important;clip-path:none!important;background:radial-gradient(circle at 50% 30%,#ffc56e,#ee8a12 55%,#b96205)!important;box-shadow:0 6px 0 #6d3803,0 10px 14px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.5)!important}
+
+/* serang dan skill: kubah bundar */
+html body #hud .btns button#b1,html body #hud .btns button#b2,html body #hud .btns button#b3{
+  border-radius:50%!important;clip-path:none!important;border:3px solid #86bcd9!important;background:radial-gradient(circle at 50% 28%,#2f82ad,#174a6c 62%,#0d2c43)!important;
+  box-shadow:0 6px 0 #071c2c,0 10px 14px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.35)!important}
+html body #hud .btns button.fab.sk.rdy{border-color:#ffc178!important;box-shadow:0 6px 0 #8a4804,0 0 14px rgba(255,160,46,.55),inset 0 2px 0 rgba(255,255,255,.4)!important}
+html body #hud .btns button#bA{border-radius:50%!important;clip-path:none!important;border:4px solid #ffd093!important;background:radial-gradient(circle at 50% 28%,#ffbe5c,#ee8a12 58%,#b45c03)!important;box-shadow:0 8px 0 #6d3803,0 12px 18px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.55)!important;color:#fff!important}
+html body #hud .btns button:is(#bA,#b1,#b2,#b3):active{translate:0 5px;box-shadow:0 1px 0 #071c2c,inset 0 3px 8px rgba(0,0,0,.4)!important;filter:brightness(1.2)}
+html body #hud .btns button:is(#bS,#bS2,#bF1,#bF2){filter:drop-shadow(0 4px 0 #071c2c)!important}
+
+/* tujuan dan notifikasi */
+html body #mp .mp-nav button{border-radius:999px!important;--d:4px;font-size:11px!important}
+html body #toast>*{background:linear-gradient(180deg,#1b4a6e,#0e2a44)!important;border:2px solid #86bcd9!important;border-radius:14px!important;clip-path:none!important;box-shadow:0 5px 0 #071726,0 10px 16px rgba(0,0,0,.35)!important;color:#fff!important;font-family:var(--ui)!important;font-weight:700}
+html body #em button#eb{min-width:44px;min-height:44px;--d:4px}
+html body #ew button{--d:3px;border-radius:12px!important;text-shadow:none!important}
+html body #ew button.on,html body #ew button.ewx{--f:#ee8a12;--r:#ffc178;--l:#8a4804}
+html body #ew button.ewx{--f:#d23a46;--r:#ff9aa2;--l:#741019}
+html body #wprompt{border-radius:999px!important;min-height:46px;padding-inline:22px!important}
+html body #ew,html body #ew .ewh{border-radius:20px!important;clip-path:none!important}
+html body #ew .ewh{background:radial-gradient(rgba(125,178,207,.11) 1px,transparent 1.6px) 0 0/14px 14px,linear-gradient(180deg,#143655 0,var(--navy1) 46%,#081626 100%)!important;border:3px solid var(--line)!important;box-shadow:0 8px 0 #050d17,0 16px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18)!important}
+html body #mp .soc-box .soc-col{background:transparent!important}
+html body #mp .soc-box .soc-col.chat{background:rgba(3,12,22,.45)!important;border-left:3px solid rgba(87,116,143,.45)!important}
+html body #menu .panel{background:linear-gradient(180deg,#143655,var(--navy1))!important;border-radius:22px!important;clip-path:none!important;border:3px solid var(--line)!important}
+html body #menu .chip{border-radius:999px!important;clip-path:none!important}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* ===== spin: drum tegak ===== */
+html body #wcrate{font-family:var(--ui);--ch:clamp(62px,19vh,104px);--cw:min(360px,62vw);--gap:0px}
+html body #wcrate .wc-stage{gap:2.4vh}
+html body #wcrate .wc-bt{clip-path:none!important;border-radius:999px;background:linear-gradient(180deg,#2a7ba6,#123f5e)!important;border:2px solid #8cc0dc;box-shadow:0 5px 0 #0a2a40;font:900 italic clamp(13px,3.6vh,20px)/1 var(--ui)!important;overflow:hidden}
+html body #wcrate .wc-track{width:calc(var(--cw) + 92px);height:min(62vh,330px);-webkit-mask:none;mask:none;perspective:900px;border:3px solid #6f94b4;border-radius:26px;background:linear-gradient(180deg,#02070f 0,#0d2540 30%,#143655 50%,#0d2540 70%,#02070f 100%);box-shadow:0 9px 0 #050d17,0 0 0 4px #061321,0 0 44px color-mix(in srgb,var(--rc) 45%,transparent),inset 0 0 34px rgba(0,0,0,.7);overflow:hidden}
+html body #wcrate .wc-track::before{left:44px;right:44px;top:50%;height:calc(var(--ch) * 1.08);margin-top:calc(var(--ch) * -.54);border-block:3px solid var(--rc);border-radius:18px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--rc) 30%,transparent),transparent);box-shadow:0 0 22px color-mix(in srgb,var(--rc) 60%,transparent)}
+html body #wcrate .wc-reel{position:absolute;inset:0;display:block;transform-style:preserve-3d}
+html body #wcrate .wc-row{position:absolute;left:50%;top:50%;width:var(--cw);height:calc(var(--ch) * .9);margin:0;flex-direction:row;justify-content:flex-start;gap:14px;padding:0 16px;clip-path:none!important;border-radius:18px;border:3px solid var(--ic);background:linear-gradient(105deg,color-mix(in srgb,var(--ic) 52%,#10243a),#0d2038 58%,#0a1a2e)!important;box-shadow:0 6px 0 color-mix(in srgb,var(--ic) 45%,#000),inset 0 1px 0 rgba(255,255,255,.35);backface-visibility:hidden;will-change:transform}
+html body #wcrate .wc-row::before{display:none}
+html body #wcrate .wc-row .ri{flex:none;width:calc(var(--ch) * .68);height:calc(var(--ch) * .68);border-radius:14px;background:radial-gradient(circle,color-mix(in srgb,var(--ic) 45%,#0b1b2e),#07121f 75%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+html body #wcrate .wc-row .rn{flex:1;min-width:0;text-align:left;font:900 italic clamp(15px,4.6vh,23px)/1.15 var(--ui)!important;text-transform:uppercase;letter-spacing:.04em}
+html body #wcrate .wc-row::after{content:"";width:12px;height:56%;flex:none;border-radius:6px;background:repeating-linear-gradient(180deg,var(--ic) 0 5px,transparent 5px 9px)}
+html body #wcrate .wc-row.mid{box-shadow:0 6px 0 color-mix(in srgb,var(--ic) 45%,#000),0 0 24px var(--ic),inset 0 1px 0 rgba(255,255,255,.45)}
+html body #wcrate .wc-sel{left:40px;right:40px;width:auto;top:50%;height:calc(var(--ch) * 1.08);margin:calc(var(--ch) * -.54) 0 0;border:0;box-shadow:none;animation:none;z-index:200;pointer-events:none}
+html body #wcrate .wc-sel.tk{animation:uiTick .16s ease-out}
+@keyframes uiTick{0%{box-shadow:inset 0 0 26px rgba(255,255,255,.6)}100%{box-shadow:inset 0 0 0 rgba(255,255,255,0)}}
+html body #wcrate .wc-ar{top:50%!important;bottom:auto!important;width:26px;height:38px;margin:-19px 0 0;z-index:210;animation:none!important;background:linear-gradient(180deg,#ffc56e,#ee8a12 55%,#b45c03);filter:drop-shadow(0 4px 0 #5e3002)}
+html body #wcrate .wc-ar.l{left:10px;right:auto;clip-path:polygon(0 0,100% 50%,0 100%)}
+html body #wcrate .wc-ar.r{right:10px;left:auto;clip-path:polygon(100% 0,0 50%,100% 100%)}
+html body #wcrate .wc-track.spin .wc-ar{animation:uiPeg .11s linear infinite!important}
+@keyframes uiPeg{50%{transform:scale(1.18) translateY(3px)}}
+html body #wcrate .wc-rail{position:absolute;top:14px;bottom:14px;width:12px;border-radius:8px;z-index:205;background:radial-gradient(circle,#fff 0 2px,var(--rc) 3px 5px,transparent 6px) 50% 0/12px 24px repeat-y;opacity:.55}
+html body #wcrate .wc-rail.l{left:42px;margin-left:-16px;display:none}
+html body #wcrate .wc-rail.r{right:42px;margin-right:-16px;display:none}
+@media (min-width:640px){html body #wcrate .wc-rail.l,html body #wcrate .wc-rail.r{display:block}html body #wcrate .wc-ar.l{left:4px}html body #wcrate .wc-ar.r{right:4px}}
+html body #wcrate .wc-track.spin .wc-rail{animation:uiRail .24s linear infinite;opacity:1}
+html body #wcrate .wc-track.won .wc-rail{animation:uiBlink .36s steps(2) infinite;opacity:1}
+@keyframes uiRail{to{background-position:50% 24px}}
+@keyframes uiBlink{50%{opacity:.15}}
+html body #wcrate .wc-speed{position:absolute;inset:0;opacity:0;transition:opacity .25s;background:repeating-linear-gradient(90deg,transparent 0 37px,rgba(190,235,255,.2) 37px 39px,transparent 39px 83px);-webkit-mask:repeating-linear-gradient(180deg,#000 0 60px,transparent 60px 140px);mask:repeating-linear-gradient(180deg,#000 0 60px,transparent 60px 140px)}
+html body #wcrate .wc-track.spin .wc-speed{opacity:1;animation:uiSpeed .3s linear infinite}
+@keyframes uiSpeed{to{-webkit-mask-position:0 140px;mask-position:0 140px}}
+html body #wcrate .wc-ring{position:absolute;left:50%;top:50%;width:80px;height:80px;margin:-40px;border-radius:50%;border:5px solid #fff;opacity:0;pointer-events:none;z-index:220}
+html body #wcrate .wc-track.won .wc-ring{animation:uiRing .7s ease-out}
+@keyframes uiRing{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(7)}}
+html body #wcrate .wc-meter{position:absolute;right:18px;bottom:8px;width:7px;height:16%;border-radius:5px;background:#06121f;overflow:hidden;display:none}
+html body #wcrate .wc-row.hit{animation:none;filter:brightness(1.25)}
+html body #wcrate .wc-row.hit .ri{animation:uiPop .6s cubic-bezier(.2,1.8,.4,1)}
+@keyframes uiPop{0%{transform:scale(.5) rotate(-20deg)}100%{transform:none}}
+html body #wcrate .wc-bclaim{border-radius:16px;font:900 clamp(14px,4vh,20px)/1 var(--ui)!important;min-height:44px}
+html body #wcrate .wc-plate::before,html body #wcrate .wc-plate::after{clip-path:none!important;border-radius:22px}
+html body #wcrate .wc-crest::before,html body #wcrate .wc-crest::after{clip-path:none!important;border-radius:22px}
+html body #wcrate .wc-chips b{clip-path:none!important;border-radius:999px;font-family:var(--ui)}
+html body #wcrate .wc-name{font-family:var(--ui)!important;font-weight:900;font-style:italic;text-transform:uppercase}

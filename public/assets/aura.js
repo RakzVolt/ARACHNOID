@@ -3904,7 +3904,7 @@ void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC.rgb*t.rgb
     /* binding const: biarkan */ }
   AR.QSCALE = () => {
     try {
-      return typeof QT !== "undefined" && QT && QT.l != null ? [1, 0.7, 0.45][QT.l] || 1 : 1;
+      return typeof QT !== "undefined" && QT && QT.l != null ? [1, 0.85, 0.7][QT.l] || 1 : 1; /* aura cuma satu (pemain), jadi detail tidak dipangkas sampai polos */
     } catch (e) {
       return 1;
     }
@@ -6174,7 +6174,7 @@ void main(){
           ]
         };
       }
-      elevate(rec, nm, Q() < 0.6);
+      elevate(rec, nm, false); /* selalu detail penuh */
     } catch (e) {
       console.error("aura elevate", e);
     }
