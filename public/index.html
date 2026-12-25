@@ -21,7 +21,7 @@
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="ARACHNOID — robot laba-laba ungu di depan jaring cahaya" />
+    <meta property="og:image:alt" content="ARACHNOID: robot laba-laba ungu di depan jaring cahaya" />
     <meta property="og:locale" content="id_ID" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="ARACHNOID" />
@@ -5626,6 +5626,42 @@
         depthWrite: false,
         side: 2
       });
+      const PUF = {};
+      const skPuffTex = (smoke) => PUF[smoke] || (PUF[smoke] = (() => {
+        const cv = document.createElement("canvas"), n = 128, h = n / 2;
+        cv.width = cv.height = n;
+        const g = cv.getContext("2d"), blob = (x, y, r, st) => {
+          const q = g.createRadialGradient(x, y, 0, x, y, r);
+          st.forEach(([o, a]) => q.addColorStop(o, "rgba(255,255,255," + a + ")"));
+          g.fillStyle = q;
+          g.beginPath();
+          g.arc(x, y, r, 0, 6.2832);
+          g.fill();
+        };
+        if (smoke === 2) {
+          blob(h, h, h, [[0, 0.85], [0.25, 0.45], [0.6, 0.12], [1, 0]]);
+        } else if (smoke) {
+          for (let i = 0; i < 16; i++) {
+            const an = i * 2.4, d = (i % 5) * 7;
+            blob(h + Math.cos(an) * d, h + Math.sin(an) * d, 16 + ((i * 7) % 13), [[0, 0.34], [0.6, 0.16], [1, 0]]);
+          }
+        } else {
+          blob(h, h, h * 0.9, [[0, 0.06], [0.68, 0.22], [0.86, 0.95], [1, 0]]);
+          blob(h - 18, h - 20, 17, [[0, 1], [0.45, 0.8], [1, 0]]);
+          blob(h + 20, h + 22, 8, [[0, 0.7], [1, 0]]);
+        }
+        const t = new T.CanvasTexture(cv);
+        return t;
+      })());
+      const skPuff = (par, mm) => {
+        const smoke = mm.blending === T.NormalBlending;
+        const m = new T.Sprite(new T.SpriteMaterial({ map: skPuffTex(smoke ? 1 : 0), color: mm.color, transparent: true, opacity: mm.opacity, blending: mm.blending, depthWrite: false }));
+        m.material.userData.o = smoke ? mm.userData.o : Math.min(1, (mm.userData.o || 0.5) * 2.2);
+        m.userData.smoke = smoke;
+        m.userData.k = smoke ? 3 : 1.7;
+        par.add(m);
+        return m;
+      };
       const skRockMat = (c) => RKM["b" + c] || (RKM["b" + c] = new T.MeshStandardMaterial({
         color: new T.Color(0x7a6a58).lerp(new T.Color(c), 0.3),
         roughness: 1,
@@ -5790,15 +5826,52 @@
             );
             return a;
           },
+          /* model detail dari aura3 (berbayang per titik); kalau belum dimuat pakai bentuk lama */
+          PRM = (n, rz, rx) => {
+            if (!(window.ARA3 && ARA3.prim)) return null;
+            const k = n + "|" + (rz || 0) + "|" + (rx || 0);
+            if (!RKM[k]) {
+              const q = ARA3.prim(n).clone();
+              if (rz) q.rotateZ(rz);
+              if (rx) q.rotateX(rx);
+              RKM[k] = q;
+            }
+            return RKM[k];
+          },
+          vm = (c, op, add) => {
+            const k = "v" + c + "|" + op + "|" + (add ? 1 : 0);
+            return EMT[k] || (EMT[k] = new T.MeshBasicMaterial({
+              color: c,
+              vertexColors: true,
+              transparent: op < 1 || !!add,
+              opacity: op,
+              blending: add ? T.AdditiveBlending : T.NormalBlending,
+              depthWrite: !add && op >= 1,
+              side: 2
+            }));
+          },
+          /* cahaya lembut pengganti bola transparan bertepi keras; skala grup mengikuti radius bola lama */
+          glow = (par, c, op, x, y, z, s) => {
+            const q = new T.Group(),
+              sp = new T.Sprite(new T.SpriteMaterial({ map: skPuffTex(2), color: c, transparent: true, opacity: Math.min(1, op * 1.9), blending: T.AdditiveBlending, depthWrite: false }));
+            sp.scale.setScalar(2.9);
+            q.add(sp);
+            q.position.set(x || 0, y || 0, z || 0);
+            q.scale.setScalar(s);
+            par.add(q);
+            return q;
+          },
           rise = (n, geo, matF, par, x0, y0, z0, rx, rz, h, sp, s0, s1) => {
-            const a = [];
-            for (let q = 0; q < n; q++) a.push(mesh(par, geo, matF(), 0, 0, 0, 1));
+            const a = [], soft = geo === EG.s;
+            /* bola polos diganti asap berserabut (warna gelap) atau gelembung bertepi kilau */
+            for (let q = 0; q < n; q++) a.push(soft ? skPuff(par, matF()) : mesh(par, geo, matF(), 0, 0, 0, 1));
             L.push((T) =>
               a.forEach((m, q) => {
                 const u = (T * sp + q / n) % 1,
                   an = q * 2.4;
                 m.position.set(x0 + Math.cos(an) * rx + Math.sin(T * 2 + q) * 0.08, y0 + u * h, z0 + Math.sin(an) * rz);
-                m.scale.setScalar(s0 + (s1 - s0) * u);
+                m.scale.setScalar((s0 + (s1 - s0) * u) * (soft ? (m.userData.k || 2) : 1));
+                if (soft && m.userData.smoke) m.material.rotation = T * (q % 2 ? 0.5 : -0.4) + q;
                 m.material.opacity = (m.material.userData.o || 0.5) * Math.sin(u * PI);
               }),
             );
@@ -5844,7 +5917,7 @@
           orbit(6, EG.o, emat(c2, 0.9), R * 1.15, Y + bh * 0.4, 0.9, [0.12, 0.55, 0.12], 0.3);
           const fr = mesh(g, EG.rf, mu(0xbfeaff, 0.4), 0, 0.1, 0, R * 1.4);
           floorRing(mu(0x9fe6ff, 0.22), 1.5);
-          rise(8, EG.o, () => mu(0xeaffff, 0.7), AB, 0, -ay * 0.4, cz, ax * 0.8, az * 0.6, ay * 2.2 + 1.5, 0.3, 0.05, 0.1);
+          rise(8, PRM("flake") || EG.o, () => mu(0xeaffff, 0.8), AB, 0, -ay * 0.4, cz, ax * 0.8, az * 0.6, ay * 2.2 + 1.5, 0.3, 0.05, 0.1);
           L.push((T) => fr.scale.setScalar(R * (1.2 + (((T * 0.5) % 1) * 0.6))));
         } else if (el == "water") {
           rise(7, EG.s, () => mu(0xbfeaff, 0.55), AB, 0, ay * 0.4, cz, ax * 0.8, az * 0.6, ay * 2 + 1.4, 0.4, 0.1, 0.24);
@@ -5875,8 +5948,8 @@
           }));
           bs.forEach((q) => AB.add(q.b));
           const orb = mesh(AB, EG.s, emat(0xfff7c0, 0.8, 1), 0, ay * 1.05, cz, ax * 0.3),
-            halo = mesh(AB, EG.s, emat(0x6ab4ff, 0.22, 1), 0, ay * 1.05, cz, ax * 0.6),
-            ring = mesh(AB, EG.t, emat(0x9ad0ff, 0.4, 1), 0, ay * 1.05, cz, ax * 0.9);
+            halo = glow(AB, 0x6ab4ff, 0.3, 0, ay * 1.05, cz, ax * 0.6),
+            ring = PRM("ring") ? mesh(AB, PRM("ring"), vm(0x9ad0ff, 0.65, 1), 0, ay * 1.05, cz, ax * 1.45) : mesh(AB, EG.t, emat(0x9ad0ff, 0.4, 1), 0, ay * 1.05, cz, ax * 0.9);
           L.push((T, dt) => {
             orb.scale.setScalar(ax * (0.24 + Math.random() * 0.14));
             halo.scale.setScalar(ax * (0.5 + Math.random() * 0.2));
@@ -5911,31 +5984,50 @@
           });
         } else if (el == "rock") {
           const rm = skRockMat(col2.getHex());
-          orbit(5, EG.ico0, rm, R * 1.25, Y + bh * 0.6, 0.55, [bw * 0.3, bw * 0.26, bw * 0.28], 1);
+          let rg = PRM("rock"), rmv = rm;
+          if (rg) {
+            rmv = RKM["v" + col2.getHex()] || (RKM["v" + col2.getHex()] = rm.clone());
+            rmv.vertexColors = true;
+          }
+          const rk = rg ? 1.7 : 1;
+          orbit(5, rg || EG.ico0, rmv, R * 1.25, Y + bh * 0.6, 0.55, [bw * 0.3 * rk, bw * 0.26 * rk, bw * 0.28 * rk], 1);
+          if (rg) orbit(9, rg, rmv, R * 1.45, Y + bh * 0.35, -0.8, [bw * 0.12, bw * 0.1, bw * 0.11], 1.4);
           floorRing(mu(0xa08868, 0.2, true), 1.6);
         } else if (el == "laser") {
-          const bm = [0, 1, 2].map((q) => {
-            const gg = new T.Group();
-            gg.position.set(0, Y + bh * 1.05, 0);
-            B.add(gg);
-            const mt = mu(q == 1 ? c2 : cs, 0.8);
-            mesh(gg, EG.b, mt, R * 1.1, 0, 0, R * 2.2, 0.05, 0.05);
-            mesh(gg, EG.s, emat(cs, 0.9, 1), R * 2.2, 0, 0, 0.12);
-            return [gg, mt, q];
-          });
-          const up = mesh(AB, EG.y, mu(c2, 0.3), 0, ay * 0.9 + 3, cz, 0.07, 6, 0.07);
+          const bx = PRM("shard", -PI / 2),
+            bm = [0, 1, 2].map((q) => {
+              const gg = new T.Group();
+              gg.position.set(0, Y + bh * 1.05, 0);
+              B.add(gg);
+              const mt = mu(q == 1 ? c2 : cs, 0.8);
+              let tip = null;
+              if (bx) {
+                mt.vertexColors = true;
+                /* bilah cahaya runcing, permata di ujung, dan gelang pemfokus */
+                mesh(gg, bx, mt, R * 1.15, 0, 0, R * 1.02, 0.12, 0.12);
+                mesh(gg, bx, mt, R * 1.75, 0, 0, R * 0.3, 0.26, 0.26);
+                tip = mesh(gg, PRM("gem"), vm(cs, 1), R * 2.28, 0, 0, 0.24, 0.24, 0.24);
+                mesh(gg, PRM("ring"), mt, R * 1.45, 0, 0, 0.26, 0.26, 0.26, 0, PI / 2, 0);
+              } else {
+                mesh(gg, EG.b, mt, R * 1.1, 0, 0, R * 2.2, 0.05, 0.05);
+                mesh(gg, EG.s, emat(cs, 0.9, 1), R * 2.2, 0, 0, 0.12);
+              }
+              return [gg, mt, q, tip];
+            });
           floorRing(mu(cs, 0.18), 1.5);
           L.push((T) => {
-            bm.forEach(([gg, mt, q]) => {
+            bm.forEach(([gg, mt, q, tip]) => {
+              if (tip) tip.rotation.set(T * 2, T * 3 + q, 0);
               gg.rotation.y = T * (1.1 + q * 0.45) + q * 2.09;
               gg.rotation.z = Math.sin(T * 0.8 + q) * 0.12;
               mt.opacity = 0.55 + Math.sin(T * 9 + q) * 0.25;
             });
-            up.material.opacity = 0.15 + Math.random() * 0.25;
           });
         } else if (el == "plasma") {
-          const r = [1, 2].map((k) => mesh(B, EG.t, emat(cs, 0.85, 1), 0, Y + bh * 0.4, 0, R * (1.05 + k * 0.28)));
-          const gl = mesh(AB, EG.s, emat(cs, 0.35, 1), 0, ay * 1.1, cz, ax * 0.9);
+          const pr = PRM("ring"),
+            r = [1, 2].map((k) => pr ? mesh(B, pr, vm(elL(col.getHex(), 0) , 0.8), 0, Y + bh * 0.4, 0, R * (1.05 + k * 0.28) * 1.45, R * (1.05 + k * 0.28) * 1.45, R * 0.7) : mesh(B, EG.t, emat(cs, 0.85, 1), 0, Y + bh * 0.4, 0, R * (1.05 + k * 0.28)));
+          const gl = glow(AB, cs, 0.16, 0, ay * 1.1, cz, ax * 0.8);
+          if (pr) orbit(6, PRM("gem"), vm(cs, 1), R * 1.55, Y + bh * 0.55, 1.3, [0.14, 0.2, 0.14], 1);
           L.push((T) => {
             r[0].rotation.set(T * 1.1, T * 0.7, 0.4);
             r[1].rotation.set(0.9, T * 1.4, T * 0.5);
@@ -5947,13 +6039,21 @@
           const ey = [-1, 1].map((sd) => mesh(B, EG.s, emat(0xff7bff, 1, 1), sd * H * 0.36, Y + H * 0.2, o.hz - H * 0.78, H * 0.12));
           L.push((T) => ey.forEach((e) => e.scale.setScalar(H * (0.12 + Math.sin(T * 6) * 0.03))));
         } else if (el == "crystal") {
-          orbit(6, EG.o, emat(c2, 0.92), R * 1.1, Y + bh * 0.5, 0.7, [0.13, 0.5, 0.13], 0.4);
-          orbit(6, EG.s, emat(cs, 0.9, 1), R * 1.3, Y + bh * 0.9, -0.5, [0.05, 0.05, 0.05], 0);
+          if (PRM("shard")) {
+            orbit(6, PRM("shard"), vm(c2, 0.95), R * 1.1, Y + bh * 0.5, 0.7, [0.3, 0.5, 0.3], 0.4);
+            orbit(6, PRM("gem"), vm(cs, 1), R * 1.3, Y + bh * 0.9, -0.5, [0.13, 0.15, 0.13], 0.5);
+          } else {
+            orbit(6, EG.o, emat(c2, 0.92), R * 1.1, Y + bh * 0.5, 0.7, [0.13, 0.5, 0.13], 0.4);
+            orbit(6, EG.s, emat(cs, 0.9, 1), R * 1.3, Y + bh * 0.9, -0.5, [0.05, 0.05, 0.05], 0);
+          }
           floorRing(mu(cs, 0.2), 1.5);
         } else if (el == "blood") {
-          const hg = mesh(AB, EG.s, mu(0xff2040, 0.3), 0, 0, cz, ax * 1.1);
+          const hg = glow(AB, 0xff2040, 0.3, 0, 0, cz, ax * 1.1),
+            dg = PRM("drop"),
+            dk = dg ? 2.5 : 1,
+            dv = dg ? 1.3 : 1;
           const dr = [];
-          for (let q = 0; q < 6; q++) dr.push(mesh(AB, EG.s, emat(0xd01030, 0.95), 0, 0, 0, 0.07, 0.14, 0.07));
+          for (let q = 0; q < 6; q++) dr.push(mesh(AB, dg || EG.s, dg ? vm(0xd01030, 1) : emat(0xd01030, 0.95), 0, 0, 0, 0.07 * dk, 0.14 * dv, 0.07 * dk));
           const pd = mu(0xa00a22, 0.35, true),
             pf = mesh(g, EG.cf, pd, 0, 0.09, 0, 1);
           L.push((T) => {
@@ -5962,7 +6062,7 @@
               const u = (T * 0.8 + q * 0.17) % 1,
                 an = q * 2.4;
               d.position.set(Math.cos(an) * ax * 0.7, -ay * 0.5 - u * u * o.Y * 1.1, cz + Math.sin(an) * az * 0.6);
-              d.scale.set(0.07, 0.07 + u * 0.12, 0.07);
+              d.scale.set(0.07 * dk, (0.07 + u * 0.12) * dv, 0.07 * dk);
             });
             pf.scale.setScalar(R * (1.1 + Math.sin(T * 1.5) * 0.15));
             pd.opacity = 0.3 + Math.sin(T * 3) * 0.08;
@@ -5976,11 +6076,17 @@
               B.add(gg);
               const sp = new T.Group();
               gg.add(sp);
-              mesh(sp, EG.y, emat(0xb8c2d0, 1), 0, 0, 0, rs, 0.07, rs);
-              mesh(sp, EG.y, emat(cs, 1, 1), 0, 0, 0, rs * 0.35, 0.1, rs * 0.35);
-              for (let q = 0; q < 10; q++) {
-                const a = (q * PI) / 5;
-                mesh(sp, EG.b, emat(0xe8eef6, 1), Math.cos(a) * rs, 0, Math.sin(a) * rs, rs * 0.3, 0.07, rs * 0.3, 0, -a + 0.785, 0);
+              const gr = PRM("gear", 0, PI / 2);
+              if (gr) {
+                mesh(sp, gr, vm(0xb8c4d8, 1), 0, 0, 0, rs * 1.15, 0.6, rs * 1.15);
+                mesh(sp, gr, vm(cs, 1), 0, 0, 0, rs * 0.5, 0.8, rs * 0.5);
+              } else {
+                mesh(sp, EG.y, emat(0xb8c2d0, 1), 0, 0, 0, rs, 0.07, rs);
+                mesh(sp, EG.y, emat(cs, 1, 1), 0, 0, 0, rs * 0.35, 0.1, rs * 0.35);
+                for (let q = 0; q < 10; q++) {
+                  const a = (q * PI) / 5;
+                  mesh(sp, EG.b, emat(0xe8eef6, 1), Math.cos(a) * rs, 0, Math.sin(a) * rs, rs * 0.3, 0.07, rs * 0.3, 0, -a + 0.785, 0);
+                }
               }
               return [gg, sp, sd];
             });
@@ -6001,6 +6107,11 @@
             tg = new T.TorusGeometry(1, 0.025, 5, 32);
           [0.4, 0.7, 1].forEach((k) => mesh(wh, tg, emat(0xffffff, 0.7, 1), 0, 0, 0, Rw * k, Rw * k, 1));
           for (let q = 0; q < 8; q++) mesh(wh, EG.b, emat(0xcfe6ff, 0.55, 1), 0, 0, 0, Rw * 2, 0.02, 0.02, 0, 0, (q * PI) / 8);
+          if (PRM("gem"))
+            for (let q = 0; q < 16; q++) {
+              const a = (q * PI) / 8;
+              mesh(wh, PRM("gem"), vm(0xdcecff, 1), Math.cos(a) * Rw, Math.sin(a) * Rw, 0, 0.11);
+            }
           floorRing(mu(0xffffff, 0.14), 1.5);
           L.push((T) => {
             wh.rotation.z = T * 0.3;
@@ -6008,7 +6119,8 @@
           });
         } else if (el == "leaf") {
           const lv = [];
-          for (let q = 0; q < 10; q++) lv.push(mesh(B, EG.s, emat(q % 2 ? 0x3dd95a : 0x8aff7a, 0.95), 0, 0, 0, 0.26, 0.03, 0.1));
+          const lg = PRM("leaf", -PI / 2, PI / 2);
+          for (let q = 0; q < 10; q++) lv.push(lg ? mesh(B, lg, vm(q % 2 ? 0x3dd95a : 0x8aff7a, 1), 0, 0, 0, 0.24, 0.2, 0.22) : mesh(B, EG.s, emat(q % 2 ? 0x3dd95a : 0x8aff7a, 0.95), 0, 0, 0, 0.26, 0.03, 0.1));
           floorRing(mu(0x66e07a, 0.18), 1.5);
           L.push((T) =>
             lv.forEach((m, q) => {
@@ -9199,8 +9311,11 @@
         P.g.scale.setScalar(bsz);
         P.g.userData.bs = bsz;
         P.g.traverse((m) => {
-          if (m.isMesh) m.castShadow = true;
+          /* efek tembus pandang (aura, cahaya, elemen) tidak membuat bayangan */
+          if (m.isMesh) m.castShadow = !(m.material && (m.material.transparent || m.material.isMeshBasicMaterial));
         });
+        /* aura tidak boleh membuat bayangan */
+        if (P.g.userData.aura && P.g.userData.aura.root) P.g.userData.aura.root.traverse((m) => (m.castShadow = false));
         sc.add(P.g);
         setPose(0);
         gp.material.color.set(s.g);
@@ -28683,7 +28798,9 @@
         spc.width = SW;
         spc.height = SH;
         const sg = sm.getContext("2d"),
-          pg = spc.getContext("2d");
+          pg = spc.getContext("2d"),
+          si = sg.createImageData(SW, SH),
+          pi = pg.createImageData(SW, SH);
         for (let j = 0; j < SH; j++)
           for (let i = 0; i < SW; i++) {
             const X = ((i + 0.5) / SW - 0.5) * GX * 2,
@@ -28727,12 +28844,17 @@
               }
               wet = w > 0 || ab > 0.18 ? 1 : 0;
             }
-            sg.fillStyle = "rgb(" + ((col[0] * k) | 0) + "," + ((col[1] * k) | 0) + "," + ((col[2] * k) | 0) + ")";
-            sg.fillRect(i, j, 1, 1);
-            const sv = wet ? 235 : 18;
-            pg.fillStyle = "rgb(" + sv + "," + sv + "," + sv + ")";
-            pg.fillRect(i, j, 1, 1);
+            const o4 = (j * SW + i) * 4,
+              sv = wet ? 235 : 18;
+            si.data[o4] = (col[0] * k) | 0;
+            si.data[o4 + 1] = (col[1] * k) | 0;
+            si.data[o4 + 2] = (col[2] * k) | 0;
+            si.data[o4 + 3] = 255;
+            pi.data[o4] = pi.data[o4 + 1] = pi.data[o4 + 2] = sv;
+            pi.data[o4 + 3] = 255;
           }
+        sg.putImageData(si, 0, 0);
+        pg.putImageData(pi, 0, 0);
         g.imageSmoothingEnabled = true;
         g.imageSmoothingQuality = "high";
         g.drawImage(sm, 0, 0, W2, H2);
@@ -28941,7 +29063,8 @@
 
       function miniTick(dt) {
         miniT -= dt;
-        if (miniT > 0 || !LOBBY) return;
+        /* globe kecil (konteks WebGL kedua) dibuat sesudah dunia tampil, supaya tidak menahan load */
+        if (miniT > 0 || !LOBBY || st == "menu" || performance.now() < 3500) return;
         miniT = 0.2;
         if (miniGlobe()) return;
         const B = baseMap(P.x, P.z),
@@ -29089,7 +29212,8 @@
       const _gv = new T.Vector3();
       let GV = null; /* geometri tampilan terakhir untuk ketukan */
       function drawMap() {
-        if (mapEl.classList.contains("hide")) return;
+        /* panel tertutup memakai visibility:hidden: jangan bangun globe 3D sebelum peta dibuka */
+        if (mapEl.classList.contains("hide") || getComputedStyle(mapView).visibility === "hidden") return;
         const w = mapView.clientWidth,
           h = mapView.clientHeight,
           dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -36072,6 +36196,7 @@
           L = [];
           mats = [];
           run = null;
+          window.ARCUT = null;
           ov.style.display = "none";
         }
 
@@ -36152,6 +36277,7 @@
             const r = run,
               tot = (r.D || 0) + (r.R || 0) + 0.3;
             r.tt += dt;
+            window.ARCUT = r;
             if (r.follow && !r.host) G.position.set(P.x, LOBBY ? (typeof GY == "number" ? GY : 0) : gH(P.x, P.z), P.z);
             camTick(r, dt);
             const PG = r.tgt || P.g;
@@ -38489,6 +38615,7 @@
       })();
     </script>
     <script src="assets/aura.js"></script>
+    <script src="assets/aura3.js"></script>
     <script src="assets/wheel2.js"></script>
     <script src="assets/namefx.js"></script>
     <script src="assets/skills2.js"></script>
@@ -38497,5 +38624,10 @@
     <script src="assets/hpliquid.js"></script>
     <script src="assets/pvp.js"></script>
     <script src="assets/sky2.js"></script>
+    <script src="assets/batch.js"></script>
+    <script src="assets/motion.js"></script>
+    <script src="assets/minimap3d.js"></script>
+    <script src="assets/uifx.js"></script>
+    <script>(function(){var l=document.createElement("link");l.rel="stylesheet";l.href="assets/theme.css";document.head.appendChild(l)})()</script>
   </body>
 </html>
