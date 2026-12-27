@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "esnext",
+    "lib": ["esnext", "dom"],
+    "rootDir": "src/engine",
+    "outDir": ".engine/engine",
+    "moduleDetection": "legacy",
+    "strict": false,
+    "noCheck": true,
+    "types": []
+  },
+  "include": ["src/engine/*.ts"]
+}
