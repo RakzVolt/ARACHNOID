@@ -248,7 +248,7 @@
       }
       disc(px(P0[1]), pz(P0[2]), 7, "#43b7e8");
       /* arena PVP */
-      if (window.ELY && ELY.R) {
+      if (window.ELY && ELY.visible) {
         const a = px(ELY.x), e = pz(ELY.z), r = ELY.R * PPM;
         disc(a + 4, e + 6, r, "rgba(3,20,30,.35)");
         disc(a, e, r, "#232c44");

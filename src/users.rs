@@ -18,70 +18,57 @@ use subtle::ConstantTimeEq;
 use vercel_runtime::{Request, Response, ResponseBody};
 
 // ---------------------------------------------------------------- akun dan sesi
-/// Satu baris pengguna (json) menurut `by` = id | email | google | nick (nick = huruf kecil).
-pub async fn user_row(by: &str, val: &str) -> Result<Option<Value>, Fail> {
-    let r = rpc("ar_user", json!({ "p_by": by, "p_val": val })).await?;
-    Ok(if r.is_object() { Some(r) } else { None })
-}
-fn field_str(v: &Value) -> Option<String> {
-    match v {
-        Value::String(s) => Some(s.clone()),
-        Value::Number(n) => Some(n.to_string()),
-        _ => None,
-    }
-}
 pub async fn user_by_email(email: &str) -> Result<Option<String>, Fail> {
-    Ok(user_row("email", email).await?.and_then(|r| vs(&r["id"])))
-}
-pub async fn user_by_google(sub: &str) -> Result<Option<String>, Fail> {
-    Ok(user_row("google", sub).await?.and_then(|r| vs(&r["id"])))
-}
-pub async fn nick_taken(nick: &str) -> Result<bool, Fail> {
-    Ok(user_row("nick", &nick.to_lowercase()).await?.is_some())
+    Ok(vs(&rd(json!(["GET", format!("e:{email}")])).await?))
 }
 pub async fn user_get(uid: &str, fields: &[&str]) -> Result<Vec<Option<String>>, Fail> {
-    let r = user_row("id", uid).await?;
-    Ok(fields.iter().map(|f| r.as_ref().and_then(|o| field_str(&o[*f]))).collect())
+    let mut c = vec![json!("HMGET"), json!(format!("u:{uid}"))];
+    c.extend(fields.iter().map(|f| json!(f)));
+    let r = rd(Value::Array(c)).await?;
+    Ok(r.as_array().map(|a| a.iter().map(vs).collect()).unwrap_or_default())
 }
 
 pub async fn create_user(email: &str, nick: &str, pw: Option<String>, google: Option<&str>, photo: Option<&str>) -> Result<String, Fail> {
     let uid = hex::encode(rand_bytes::<12>());
-    let st = rpc("ar_user_create", json!({ "p_id": uid, "p_email": email, "p_nick": nick, "p_nick_lower": nick.to_lowercase(), "p_pw": pw, "p_google": google, "p_photo": photo })).await?;
-    match st.as_str() {
-        Some("ok") => Ok(uid),
-        Some("email") => fail(409, "Email ini sudah terdaftar. Silakan masuk."),
-        Some("nick") => fail(409, "Nama sudah dipakai pemain lain."),
-        Some("google") => fail(409, "Akun Google ini sudah tertaut ke akun lain."),
-        _ => Err(srv(format!("ar_user_create: {st}"))),
+    if rd(json!(["SET", format!("e:{email}"), uid, "NX"])).await?.is_null() {
+        return fail(409, "Email ini sudah terdaftar. Silakan masuk.");
     }
-}
-pub async fn link_google(uid: &str, sub: &str) -> Result<(), Fail> {
-    match rpc("ar_user_link_google", json!({ "p_uid": uid, "p_sub": sub })).await?.as_str() {
-        Some("ok") => Ok(()),
-        _ => fail(409, "Akun Google ini sudah tertaut ke akun lain."),
+    let nk = format!("nick:{}", nick.to_lowercase());
+    if rd(json!(["SET", nk, uid, "NX"])).await?.is_null() {
+        rd(json!(["DEL", format!("e:{email}")])).await?;
+        return fail(409, "Nama sudah dipakai pemain lain.");
     }
-}
-pub async fn set_pw(uid: &str, phc: &str) -> Result<(), Fail> {
-    rpc("ar_set_pw", json!({ "p_uid": uid, "p_pw": phc })).await?;
-    Ok(())
+    let mut c = vec![json!("HSET"), json!(format!("u:{uid}")), json!("email"), json!(email), json!("nick"), json!(nick), json!("created"), json!(now())];
+    if let Some(p) = pw {
+        c.extend([json!("pw"), json!(p)]);
+    }
+    if let Some(g) = google {
+        c.extend([json!("google"), json!(g)]);
+        rd(json!(["SET", format!("g:{g}"), uid])).await?;
+    }
+    if let Some(p) = photo {
+        c.extend([json!("photo"), json!(p)]);
+    }
+    rd(Value::Array(c)).await?;
+    Ok(uid)
 }
 
 pub async fn session_new(uid: &str) -> Result<String, Fail> {
     let tok = URL_SAFE_NO_PAD.encode(rand_bytes::<32>());
-    rpc("ar_session_new", json!({ "p_hash": sha_hex(&tok), "p_uid": uid, "p_secs": SESSION_SECS })).await?;
+    let h = sha_hex(&tok);
+    rdp(vec![json!(["SET", format!("s:{h}"), uid, "EX", SESSION_SECS]), json!(["SADD", format!("us:{uid}"), h]), json!(["EXPIRE", format!("us:{uid}"), SESSION_SECS])]).await?;
     Ok(format!("{COOKIE}={tok}; Path=/; Max-Age={SESSION_SECS}; HttpOnly; Secure; SameSite=Strict"))
 }
-pub async fn session_kill(token: &str) -> Result<(), Fail> {
-    rpc("ar_session_kill", json!({ "p_hash": sha_hex(token) })).await?;
-    Ok(())
-}
 pub async fn sessions_kill(uid: &str) -> Result<(), Fail> {
-    rpc("ar_sessions_kill_user", json!({ "p_uid": uid })).await?;
+    let m = rd(json!(["SMEMBERS", format!("us:{uid}")])).await?;
+    let mut c: Vec<Value> = m.as_array().cloned().unwrap_or_default().iter().filter_map(vs).map(|h| json!(["DEL", format!("s:{h}")])).collect();
+    c.push(json!(["DEL", format!("us:{uid}")]));
+    rdp(c).await?;
     Ok(())
 }
 pub async fn auth(c: &Ctx) -> Result<String, Fail> {
     let Some(tok) = &c.sid else { return fail(401, "Silakan masuk dulu.") };
-    match vs(&rpc("ar_session_uid", json!({ "p_hash": sha_hex(tok) })).await?) {
+    match vs(&rd(json!(["GET", format!("s:{}", sha_hex(tok))])).await?) {
         Some(u) => Ok(u),
         None => fail(401, "Sesi berakhir. Silakan masuk lagi."),
     }

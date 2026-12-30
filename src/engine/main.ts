@@ -752,6 +752,7 @@
           full = Math.min(devicePixelRatio || 1, q.r, Math.sqrt((q.mp * 1e6) / Math.max(1, innerWidth * innerHeight)));
         return Math.max(Math.min(devicePixelRatio || 1, 1.15), full * PSC[QT.l]);
       };
+      R.__raw = R.render.bind(R); /* dipakai arena.ts untuk pantulan dan pasca proses */
       R.setPixelRatio(pxRatio());
       R.shadowMap.enabled = true;
       R.shadowMap.type = T.PCFShadowMap;
@@ -10146,6 +10147,7 @@
           FPE.z - Math.cos(CY) * cpv * 10,
         );
         cam.lookAt(CFL.lerp(FPD, FPW));
+        if (window.ARCAM) ARCAM(dt);
         if (window.PCUTCAM) PCUTCAM(dt);
         $("#hpf").style.transform = "scaleX(" + P.hp / P.mhp + ")";
         $("#hpq").style.transform = "scaleX(" + P.hp / P.mhp + ")";
@@ -25937,7 +25939,8 @@
         MYATK = 0,
         seenSnap = null,
         wantT = 0;
-      const myWorld = () => (RUN ? RUN.id : LOBBY ? "L" : "S");
+      /* "A<id duel>" = dimensi arena; hanya dua petarung yang berada di dunia itu */
+      const myWorld = () => (window.ELY && ELY.id ? "A" + ELY.id : RUN ? RUN.id : LOBBY ? "L" : "S");
       const inWorld = () => st != "menu";
 
       function presence() {
@@ -26833,7 +26836,7 @@
         status.classList.toggle("ok", MQ.up);
         uiDirty = 1;
       }
-      const where = (p) => (p.w == "L" ? BIO[biomeAt(p.x, p.z)].n + " · " + Math.round(Math.hypot(p.x - P.x, p.z - P.z)) + " m" : p.u ? "Dungeon " + DIMS[p.u[2]].n + " · lantai " + p.u[4] : "Di dungeon");
+      const where = (p) => (p.w && p.w[0] == "A" && !p.u ? "Sedang duel di dimensi arena" : p.w == "L" ? BIO[biomeAt(p.x, p.z)].n + " · " + Math.round(Math.hypot(p.x - P.x, p.z - P.z)) + " m" : p.u ? "Dungeon " + DIMS[p.u[2]].n + " · lantai " + p.u[4] : "Di dungeon");
 
       function jumpTo(p) {
         if (!LOBBY || st != "play" || p.w != "L") return toast("Teman tidak sedang di lobby");

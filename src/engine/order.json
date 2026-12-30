@@ -1,4 +1,5 @@
 [
+ "engine/pbr",
  "engine/blender-models",
  "engine/main",
  "engine/preview",
@@ -12,8 +13,9 @@
  "engine/wheel2",
  "engine/namefx",
  "engine/skills2",
- "engine/elysium",
- "engine/elysium2",
+ "engine/gfx",
+ "engine/arenaworld",
+ "engine/arena",
  "engine/hpliquid",
  "engine/pvp",
  "engine/sky2",

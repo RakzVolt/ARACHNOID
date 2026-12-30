@@ -12,7 +12,7 @@
    ===================================================================== */
 (function() {
   "use strict";
-  if (window.PVP || typeof onDirect === "undefined" || !window.ELY || typeof toMate === "undefined") return;
+  if (window.PVP || typeof onDirect === "undefined" || !window.ELY || !ELY.open || typeof toMate === "undefined") return;
   const PVP = (window.PVP = {});
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const STAKES = [0, 100, 500, 2000];
@@ -484,7 +484,9 @@
     P.ry = Math.atan2(-P.fx, -P.fz);
     GR = 0;
     document.body.classList.add("pvp");
+    ELY.open(r);
     ELY.setFight(1);
+    if (ELY.setOpp) ELY.setOpp(id);
     F.e = makeProxy();
     mkCard(name);
     bn("Arena Elysium", "Bersiap duel melawan " + name);
@@ -638,6 +640,7 @@
       en = en.filter((q) => !q.pvp);
     }
     ELY.setFight(0);
+    ELY.close();
     document.body.classList.remove("pvp");
     if (LOBBY) {
       P.x = f.ret.x;
@@ -733,7 +736,7 @@
     }
     /* lawan terputus */
     const opp = PEERS.get(F.id);
-    if (!opp || t - opp.at > 5500 || opp.w != "L") {
+    if (!opp || t - opp.at > 5500 || (opp.w != "L" && opp.w != "A" + F.r)) {
       if (!F.dcAt) F.dcAt = t;
       if (t - F.dcAt > 2500) return finish("win", 1);
     } else F.dcAt = 0;
